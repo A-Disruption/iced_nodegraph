@@ -25,7 +25,6 @@ use iced::advanced::widget::{Tree, Widget};
 use iced::advanced::{Layout, layout, mouse, renderer};
 use iced::widget::{container, text};
 use iced::{Element, Length, Point, Rectangle, Size, Theme, Vector, window};
-use iced_wgpu::core::clipboard;
 
 use iced_nodegraph::{
     AnchorStatus, Indexed, NodeGraph, PinRef, anchor, default_anchor_style, edge, node, pin,
@@ -119,7 +118,7 @@ fn graph_with_probe(
         Element::from(InteractionProbe { cursor_seen }),
     ));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let layout_node = graph.layout(
         &mut tree,
         renderer,
@@ -154,16 +153,14 @@ fn drive(
     cursor: mouse::Cursor,
     renderer: &Recorder,
 ) -> window::RedrawRequest {
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clip = clipboard::Null;
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         tree,
         event,
         layout,
         cursor,
         renderer,
-        &mut clip,
         &mut shell,
         &Rectangle::new(Point::ORIGIN, VIEWPORT),
     );
@@ -353,7 +350,7 @@ fn a_text_input_in_a_node_asks_for_the_text_cursor() {
         Element::from(iced_widget::text_input::<(), Theme, Recorder>("", "hello").on_input(|_| ())),
     ));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let layout_node = graph.layout(
         &mut tree,
         &renderer,
@@ -461,7 +458,7 @@ fn graph_with_cable(
     graph = graph.push_anchor(anchor(CABLE_ANCHOR, CABLE_ANCHOR_AT));
     graph = graph.push_edge(edge((), PinRef::new(0, 0), PinRef::new(1, 0)).route([CABLE_ANCHOR]));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let layout_node = graph.layout(
         &mut tree,
         renderer,

@@ -15,7 +15,6 @@ use std::rc::Rc;
 use iced::advanced::widget::{Tree, Widget};
 use iced::advanced::{Layout, layout, mouse, renderer};
 use iced::{Color, Element, Length, Point, Rectangle, Size, Theme, Vector};
-use iced_wgpu::core::clipboard;
 
 use iced_nodegraph::{Indexed, NodeGraph, node};
 
@@ -121,7 +120,7 @@ fn draw_clips_child_viewport_to_graph_bounds() {
     let (mut graph, on_draw, _on_update, _on_clip) =
         build_graph_with_recorder(200.0, 200.0, Point::new(500.0, 500.0));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let mut renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,
@@ -168,7 +167,7 @@ fn draw_clips_node_content_layer_to_graph_bounds() {
     let (mut graph, _on_draw, _on_update, on_clip) =
         build_graph_with_recorder(200.0, 200.0, Point::new(180.0, 50.0));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let mut renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,
@@ -230,7 +229,7 @@ fn run_update_with_cursor(graph_w: f32, graph_h: f32, cursor: mouse::Cursor) -> 
     let cc = camera_changed.clone();
     let mut graph = base_graph.on_camera(move |_pos, _zoom| cc.set(true));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,
@@ -239,8 +238,8 @@ fn run_update_with_cursor(graph_w: f32, graph_h: f32, cursor: mouse::Cursor) -> 
     );
     let layout = Layout::new(&layout_node);
 
-    let mut messages: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut messages);
+    let mut messages = common::bus::<()>();
+    let mut shell = common::shell(&mut messages);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     graph.update(
@@ -332,7 +331,7 @@ fn update_clips_child_viewport_to_graph_bounds() {
     let (mut graph, _on_draw, on_update, _on_clip) =
         build_graph_with_recorder(200.0, 200.0, Point::new(500.0, 500.0));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,
@@ -342,8 +341,8 @@ fn update_clips_child_viewport_to_graph_bounds() {
     let layout = Layout::new(&layout_node);
 
     let outer_viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
-    let mut shell_messages: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut shell_messages);
+    let mut shell_messages = common::bus::<()>();
+    let mut shell = common::shell(&mut shell_messages);
     let event = iced::Event::Mouse(mouse::Event::CursorMoved {
         position: Point::new(50.0, 50.0),
     });
@@ -383,7 +382,7 @@ fn content_clip_at(widget_origin: Vector, node_world: Point) -> Option<Rectangle
     let (mut graph, _on_draw, _on_update, on_clip) =
         build_graph_with_recorder(200.0, 200.0, node_world);
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let mut renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,

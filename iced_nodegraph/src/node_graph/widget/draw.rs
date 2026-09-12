@@ -1642,11 +1642,26 @@ mod tests {
         fn end_transformation(&mut self) {}
         fn fill_quad(&mut self, _quad: renderer::Quad, _background: impl Into<Background>) {}
         fn reset(&mut self, _new_bounds: Rectangle) {}
+
+        // Master takes `&self` here: allocating an image no longer touches
+        // the renderer's own state.
         fn allocate_image(
-            &mut self,
+            &self,
             _handle: &image::Handle,
             _callback: impl FnOnce(Result<image::Allocation, image::Error>) + Send + 'static,
         ) {
+        }
+
+        // A renderer that draws nothing has nothing to hint and no scale to
+        // report back.
+        fn hint(&mut self, _scale: renderer::Scale) {}
+
+        fn scale(&self) -> Option<renderer::Scale> {
+            None
+        }
+
+        fn settings(&self) -> renderer::Settings {
+            renderer::Settings::default()
         }
     }
 
@@ -1746,6 +1761,11 @@ mod tests {
             ));
 
         let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, NullRenderer>);
+        // On master `Tree::new` makes the root and nothing else; the widget's
+        // own `diff` is what grows the node and pin subtrees. Without it no
+        // endpoint resolves and every edge falls back to the default curve.
+        tree.diff(&mut graph as &mut dyn Widget<(), Theme, NullRenderer>);
+
         let mut renderer = NullRenderer;
         let layout_node =
             graph.layout(&mut tree, &renderer, &layout::Limits::new(Size::ZERO, SIZE));

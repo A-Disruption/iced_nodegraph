@@ -23,7 +23,6 @@ use iced::advanced::renderer::Renderer as _;
 use iced::advanced::widget::{Tree, Widget};
 use iced::advanced::{Layout, layout, mouse, overlay, renderer};
 use iced::{Background, Color, Element, Length, Point, Rectangle, Size, Theme, Vector};
-use iced_wgpu::core::clipboard;
 
 use iced_nodegraph::{Indexed, NodeGraph, node};
 
@@ -193,7 +192,7 @@ fn graph_with_node(
         .camera(camera_pos, camera_zoom);
     graph = graph.push_node(node(0usize, node_world, element));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let layout_node = graph.layout(
         &mut tree,
         renderer,
@@ -205,9 +204,8 @@ fn graph_with_node(
     // pipeline, where update() runs before overlay().
     let layout = Layout::with_offset(origin, &layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, VIEWPORT);
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clip = clipboard::Null;
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -216,7 +214,6 @@ fn graph_with_node(
         layout,
         mouse::Cursor::Unavailable,
         renderer,
-        &mut clip,
         &mut shell,
         &viewport,
     );
@@ -362,15 +359,13 @@ fn overlay_receives_the_cursor_in_its_anchor_space() {
         origin.x + (world.x + cam_pos.x) * zoom,
         origin.y + (world.y + cam_pos.y) * zoom,
     );
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clip = clipboard::Null;
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     ov.as_overlay_mut().update(
         &iced::Event::Mouse(mouse::Event::CursorMoved { position: screen }),
         olayout,
         mouse::Cursor::Available(screen),
         &renderer,
-        &mut clip,
         &mut shell,
     );
 

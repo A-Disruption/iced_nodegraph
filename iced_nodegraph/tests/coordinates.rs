@@ -23,7 +23,6 @@ use iced::keyboard;
 use iced::touch;
 use iced::widget::Id;
 use iced::{Background, Color, Element, Length, Point, Rectangle, Size, Theme, Vector};
-use iced_wgpu::core::clipboard;
 
 use iced_nodegraph::{
     AnchorStatus, Easing, FocusAnimation, FocusOptions, FocusTarget, Indexed, NodeGraph, PinRef,
@@ -94,7 +93,7 @@ fn draw_at_origin(
         .camera(camera_pos, camera_zoom);
     graph = graph.push_node(node(0_usize, node_world, Element::from(ContentProbe)));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
 
@@ -109,8 +108,8 @@ fn draw_at_origin(
 
     // One update syncs `camera()` into the widget camera (the host value differs
     // from the unset last-synced value); the event itself is a no-op here.
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -190,7 +189,7 @@ fn click_select(
         });
     graph = graph.push_node(node(0_usize, node_world, Element::from(ContentProbe)));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let renderer = Recorder::new(out);
     let layout_node = graph.layout(
@@ -201,8 +200,8 @@ fn click_select(
     let layout = Layout::with_offset(widget_origin, &layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     let cursor = mouse::Cursor::Available(screen);
 
     // First a CursorMoved so the widget syncs `camera()` and tracks the cursor,
@@ -358,7 +357,7 @@ fn selection_box_primitives(
         Element::from(ContentProbe),
     ));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
     let layout_node = graph.layout(
@@ -368,13 +367,13 @@ fn selection_box_primitives(
     );
     let layout = Layout::with_offset(widget_origin, &layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
 
+    // The clipboard is on the `Shell` now rather than an argument of its own.
     let send = |graph: &mut Graph<()>,
                 tree: &mut Tree,
                 shell: &mut iced_wgpu::core::Shell<'_, ()>,
-                clipboard: &mut clipboard::Null,
                 renderer: &Recorder,
                 event: iced::Event,
                 at: Point| {
@@ -384,7 +383,6 @@ fn selection_box_primitives(
             layout,
             mouse::Cursor::Available(at),
             renderer,
-            clipboard,
             shell,
             &viewport,
         );
@@ -621,7 +619,7 @@ fn recipe_hash_is_stable_across_120_frames() {
         graph = graph.push_node(node(i, Point::new(p.0, p.1), Element::from(ContentProbe)));
     }
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let layout_node = graph.layout(
         &mut tree,
         &Recorder::new(Rc::new(RefCell::new(Recorded::default()))),
@@ -638,8 +636,8 @@ fn recipe_hash_is_stable_across_120_frames() {
         // A no-op cursor move per frame both syncs `camera()` and lets the widget
         // advance its wall-clock animation time, so `time` genuinely varies
         // across the 120 frames while the geometry must not.
-        let mut msgs: Vec<()> = Vec::new();
-        let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+        let mut msgs = common::bus::<()>();
+        let mut shell = common::shell(&mut msgs);
         graph.update(
             &mut tree,
             &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -721,7 +719,7 @@ fn hosted_content_sandwiched_between_sdf_layers() {
         Element::from(ContentProbe),
     ));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
     let layout_node = graph.layout(
@@ -732,8 +730,8 @@ fn hosted_content_sandwiched_between_sdf_layers() {
     let layout = Layout::with_offset(Vector::ZERO, &layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -811,7 +809,7 @@ fn a_frame_draws_behind_every_plain_node() {
         )
         .frame(),
     );
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
     let layout_node = graph.layout(
@@ -927,7 +925,7 @@ fn run_events_at<Msg: 'static>(
         .selected(selected.contains(&1)),
     );
 
-    let mut tree = Tree::new(&graph as &dyn Widget<Msg, Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<Msg, Theme, Recorder>);
     let renderer = Recorder::new(Rc::new(RefCell::new(Recorded::default())));
     let layout_node = graph.layout(
         &mut tree,
@@ -937,9 +935,9 @@ fn run_events_at<Msg: 'static>(
     let layout = Layout::with_offset(widget_origin, &layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
-    let mut msgs: Vec<Msg> = Vec::new();
+    let mut msgs = common::bus::<Msg>();
     for (event, cursor) in events {
-        let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+        let mut shell = common::shell(&mut msgs);
         graph.update(
             &mut tree,
             event,
@@ -950,7 +948,10 @@ fn run_events_at<Msg: 'static>(
             &viewport,
         );
     }
-    msgs
+
+    // The shell borrows the bus for the length of each update, so the bus is
+    // only readable once the loop is done with it.
+    msgs.into_iter().collect()
 }
 
 #[test]
@@ -1288,7 +1289,7 @@ fn interaction_at(
     graph = graph
         .push_node(node(0_usize, Point::ORIGIN, Element::from(ContentProbe)).resizable(resizable));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,
@@ -1299,8 +1300,8 @@ fn interaction_at(
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     // One update syncs `camera()` into the widget camera and its viewport origin.
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved { position: cursor }),
@@ -1468,7 +1469,7 @@ fn focus_operation_commits_once_per_request() {
             Point::new(120.0, 10.0),
             Element::from(ContentProbe),
         ));
-    let mut tree = Tree::new(&graph as &dyn Widget<(Point, f32), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(Point, f32), Theme, Recorder>);
     let renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,
@@ -1480,13 +1481,16 @@ fn focus_operation_commits_once_per_request() {
     let no_op_event = iced::Event::Mouse(mouse::Event::CursorMoved {
         position: Point::ORIGIN,
     });
+    // What every pass has published so far. Each pass gets its own bus — the
+    // shell borrows one for the length of an update — and adds to this.
     let mut msgs: Vec<(Point, f32)> = Vec::new();
 
     let mut request = focus_operation(Id::new("g"), FocusTarget::<Indexed>::All, options.clone());
     graph.operate(&mut tree, layout, &renderer, &mut request);
 
-    let send = |graph: &mut Graph<(Point, f32)>, tree: &mut Tree, msgs: &mut Vec<(Point, f32)>| {
-        let mut shell = iced_wgpu::core::Shell::new(msgs);
+    let send = |graph: &mut Graph<(Point, f32)>, tree: &mut Tree| -> Vec<(Point, f32)> {
+        let mut bus = common::bus::<(Point, f32)>();
+        let mut shell = common::shell(&mut bus);
         graph.update(
             tree,
             &no_op_event,
@@ -1496,12 +1500,14 @@ fn focus_operation_commits_once_per_request() {
             &mut shell,
             &viewport,
         );
+
+        bus.into_iter().collect()
     };
 
-    send(&mut graph, &mut tree, &mut msgs);
+    msgs.extend(send(&mut graph, &mut tree));
     assert_eq!(msgs.len(), 1, "a focus request must commit once: {msgs:?}");
 
-    send(&mut graph, &mut tree, &mut msgs);
+    msgs.extend(send(&mut graph, &mut tree));
     assert_eq!(
         msgs.len(),
         1,
@@ -1510,7 +1516,7 @@ fn focus_operation_commits_once_per_request() {
 
     let mut request = focus_operation(Id::new("g"), FocusTarget::<Indexed>::All, options);
     graph.operate(&mut tree, layout, &renderer, &mut request);
-    send(&mut graph, &mut tree, &mut msgs);
+    msgs.extend(send(&mut graph, &mut tree));
     assert_eq!(
         msgs.len(),
         2,
@@ -1544,7 +1550,7 @@ fn run_events_collecting_redraw<Msg: 'static>(
         Element::from(ContentProbe),
     ));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<Msg, Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<Msg, Theme, Recorder>);
     let renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,
@@ -1556,10 +1562,10 @@ fn run_events_collecting_redraw<Msg: 'static>(
     let mut request = focus_operation(Id::new("g"), target, options);
     graph.operate(&mut tree, layout, &renderer, &mut request);
 
-    let mut msgs: Vec<Msg> = Vec::new();
+    let mut msgs = common::bus::<Msg>();
     let mut requests = Vec::new();
     for (event, cursor) in events {
-        let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+        let mut shell = common::shell(&mut msgs);
         graph.update(
             &mut tree,
             event,
@@ -1571,7 +1577,8 @@ fn run_events_collecting_redraw<Msg: 'static>(
         );
         requests.push(shell.redraw_request());
     }
-    (msgs, requests)
+
+    (msgs.into_iter().collect(), requests)
 }
 
 #[test]
@@ -1649,7 +1656,7 @@ fn tween_converges_under_simulated_iced_redraw_loop() {
         Element::from(ContentProbe),
     ));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(Point, f32), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(Point, f32), Theme, Recorder>);
     let renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,
@@ -1661,7 +1668,7 @@ fn tween_converges_under_simulated_iced_redraw_loop() {
     let mut request = focus_operation(Id::new("g"), FocusTarget::<Indexed>::All, options);
     graph.operate(&mut tree, layout, &renderer, &mut request);
 
-    let mut msgs: Vec<(Point, f32)> = Vec::new();
+    let mut msgs = common::bus::<(Point, f32)>();
     let mut frame_at = iced::time::Instant::now();
     let mut frames = 0;
 
@@ -1675,7 +1682,7 @@ fn tween_converges_under_simulated_iced_redraw_loop() {
         // capped at 3 passes. The LAST pass's request is the one that counts.
         for _ in 0..3 {
             let before = msgs.len();
-            let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+            let mut shell = common::shell(&mut msgs);
             graph.update(
                 &mut tree,
                 &event,
@@ -1734,6 +1741,10 @@ fn tween_converges_under_simulated_iced_redraw_loop() {
     .0
     .first()
     .expect("jump path must commit the fit target");
+
+    // The frame loop above borrowed the bus a pass at a time; it is readable
+    // now that the last of those borrows is done.
+    let msgs: Vec<(Point, f32)> = msgs.into_iter().collect();
 
     let (final_position, final_zoom) = *msgs.last().expect("tween must publish");
     assert!(
@@ -1804,7 +1815,7 @@ fn committed_fit(
     mut graph: Graph<(Point, f32)>,
     target: FocusTarget<Indexed>,
 ) -> Option<(Point, f32)> {
-    let mut tree = Tree::new(&graph as &dyn Widget<(Point, f32), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(Point, f32), Theme, Recorder>);
     let renderer = Recorder::detached();
     let layout_node = graph.layout(
         &mut tree,
@@ -1817,8 +1828,8 @@ fn committed_fit(
     let mut request = focus_operation(Id::new("g"), target, jump());
     graph.operate(&mut tree, layout, &renderer, &mut request);
 
-    let mut msgs: Vec<(Point, f32)> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<(Point, f32)>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -1976,7 +1987,7 @@ fn graph_info_is_delivered_one_frame_behind() {
     ));
     graph = graph.push_edge(edge((), PinRef::new(0, 0), PinRef::new(1, 0)));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<GraphInfo, Theme, Recorder>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<GraphInfo, Theme, Recorder>);
     let mut renderer = Recorder::new(Rc::new(RefCell::new(Recorded::default())));
     let layout_node = graph.layout(
         &mut tree,
@@ -1990,9 +2001,9 @@ fn graph_info_is_delivered_one_frame_behind() {
             iced::time::Instant::now(),
         ))
     };
-    let mut tick = |graph: &mut Graph<GraphInfo>, tree: &mut Tree, renderer: &Recorder| {
-        let mut msgs: Vec<GraphInfo> = Vec::new();
-        let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let tick = |graph: &mut Graph<GraphInfo>, tree: &mut Tree, renderer: &Recorder| {
+        let mut msgs = common::bus::<GraphInfo>();
+        let mut shell = common::shell(&mut msgs);
         graph.update(
             tree,
             &redraw(),
@@ -2002,7 +2013,8 @@ fn graph_info_is_delivered_one_frame_behind() {
             &mut shell,
             &viewport,
         );
-        msgs
+
+        msgs.into_iter().collect::<Vec<_>>()
     };
 
     assert!(

@@ -105,11 +105,25 @@ impl renderer::Renderer for Recorder {
         out.quads.push(abs);
         out.events.push(DrawEvent::Content(abs));
     }
+    // Master takes `&self` here: allocating an image no longer touches the
+    // renderer's own state.
     fn allocate_image(
-        &mut self,
+        &self,
         _handle: &image::Handle,
         _callback: impl FnOnce(Result<image::Allocation, image::Error>) + Send + 'static,
     ) {
+    }
+
+    // The hint is a rendering-quality knob, and nothing recorded here depends
+    // on it — these tests read the arguments a widget passes, not pixels.
+    fn hint(&mut self, _scale: renderer::Scale) {}
+
+    fn scale(&self) -> Option<renderer::Scale> {
+        None
+    }
+
+    fn settings(&self) -> renderer::Settings {
+        renderer::Settings::default()
     }
 }
 

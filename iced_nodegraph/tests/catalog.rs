@@ -16,8 +16,6 @@ use iced::advanced::{Layout, layout, mouse, renderer};
 use iced::widget::Space;
 use iced::{Color, Element, Length, Point, Rectangle, Size};
 use iced_wgpu::Renderer;
-use iced_wgpu::core::clipboard;
-use iced_wgpu::graphics::Viewport;
 
 use common::record::Recorder;
 use common::shared;
@@ -144,7 +142,7 @@ fn render() -> Option<Vec<[u8; 4]>> {
         Element::from(Space::new().width(60.0).height(40.0)),
     ));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Mono, Renderer>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Mono, Renderer>);
     let layout_node = graph.layout(
         &mut tree,
         &*renderer,
@@ -154,8 +152,8 @@ fn render() -> Option<Vec<[u8; 4]>> {
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
     // One update syncs the controlled `camera()` into the widget camera.
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -181,7 +179,7 @@ fn render() -> Option<Vec<[u8; 4]>> {
     );
 
     let bytes = renderer.screenshot(
-        &Viewport::with_physical_size(Size::new(W, H), 1.0),
+        &common::viewport(Size::new(W, H), 1.0),
         Color::TRANSPARENT,
     );
     Some(bytes.as_chunks::<4>().0.to_vec())

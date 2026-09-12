@@ -21,6 +21,18 @@ use crate::pattern::Pattern;
 use crate::pipeline::types::*;
 use crate::style::Style;
 
+/// A DPI scale factor as [`Viewport`] now wants it.
+///
+/// Master's `Viewport` takes a `renderer::Scale` rather than one number: it
+/// keeps the window's DPI factor apart from the application's own zoom. Only
+/// the window half is a DPI factor, which is what these tests vary.
+fn dpi(scale: f32) -> iced_wgpu::core::renderer::Scale {
+    iced_wgpu::core::renderer::Scale {
+        window: scale,
+        application: 1.0,
+    }
+}
+
 // Layout constants shared with production; the WGSL side is guarded by
 // `wgsl_constants_match_rust` below.
 use crate::primitive::{
@@ -195,10 +207,13 @@ impl TestRenderer {
         // WGPU_DEBUG=1 on a release build enables debug labels ("sdf_index",
         // "sdf_shade") without validation layers, so external profilers
         // (Nsight GPU Trace, RenderDoc) can attribute GPU time per pass.
+        // wgpu 29 takes the descriptor by value and dropped its `Default` --
+        // it carries an optional boxed display handle, which a headless
+        // instance has no use for.
         let instance = Instance::new(
-            &InstanceDescriptor {
+            InstanceDescriptor {
                 backends: Backends::all(),
-                ..Default::default()
+                ..InstanceDescriptor::new_without_display_handle()
             }
             .with_env(),
         );
@@ -239,17 +254,19 @@ impl TestRenderer {
 
         let render_layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
             label: None,
-            bind_group_layouts: &[&render_group0_layout],
+            // wgpu 29 allows a hole in the layout list, so each entry is an
+            // `Option`.
+            bind_group_layouts: &[Some(&render_group0_layout)],
             ..Default::default()
         });
         let compute_layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
             label: None,
-            bind_group_layouts: &[&compute_group0_layout, &compute_scatter_group1_layout],
+            bind_group_layouts: &[Some(&compute_group0_layout), Some(&compute_scatter_group1_layout)],
             ..Default::default()
         });
         let sort_layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
             label: None,
-            bind_group_layouts: &[&compute_group0_layout, &compute_sort_group1_layout],
+            bind_group_layouts: &[Some(&compute_group0_layout), Some(&compute_sort_group1_layout)],
             ..Default::default()
         });
 
@@ -282,7 +299,7 @@ impl TestRenderer {
                 })],
                 compilation_options: PipelineCompilationOptions::default(),
             }),
-            multiview: None,
+            multiview_mask: None,
             cache: None,
         });
         let compute = |entry: &str, layout: &PipelineLayout| {
@@ -555,6 +572,8 @@ impl TestRenderer {
                 depth_stencil_attachment: None,
                 timestamp_writes: None,
                 occlusion_query_set: None,
+                // wgpu 29 renamed the pipeline's `multiview` and gave the pass one too.
+                multiview_mask: None,
             });
             pass.set_pipeline(&self.render_pipeline);
             pass.set_bind_group(0, &render_bg, &[]);
@@ -836,6 +855,8 @@ impl TestRenderer {
                     end_of_pass_write_index: Some(3),
                 }),
                 occlusion_query_set: None,
+                // wgpu 29 renamed the pipeline's `multiview` and gave the pass one too.
+                multiview_mask: None,
             });
             pass.set_pipeline(&self.render_pipeline);
             pass.set_bind_group(0, &render_bg, &[]);
@@ -1198,6 +1219,8 @@ impl TestRenderer {
                     }
                 }),
                 occlusion_query_set: None,
+                // wgpu 29 renamed the pipeline's `multiview` and gave the pass one too.
+                multiview_mask: None,
             });
             pass.set_pipeline(&self.render_pipeline);
             pass.set_bind_group(0, &render_bg, &[]);
@@ -1583,6 +1606,8 @@ impl TestRenderer {
                 depth_stencil_attachment: None,
                 timestamp_writes: None,
                 occlusion_query_set: None,
+                // wgpu 29 renamed the pipeline's `multiview` and gave the pass one too.
+                multiview_mask: None,
             });
             pass.set_pipeline(&self.render_pipeline);
             pass.set_bind_group(0, &render_bg, &[]);
@@ -1734,7 +1759,7 @@ impl TestRenderer {
             &self.queue,
             TextureFormat::Rgba8Unorm,
         );
-        let viewport = Viewport::with_physical_size(Size::new(width, height), 1.0);
+        let viewport = Viewport::with_physical_size(Size::new(width, height), dpi(1.0));
         let bounds = Rectangle::new(Point::ORIGIN, Size::new(width as f32, height as f32));
 
         let target = self.device.create_texture(&TextureDescriptor {
@@ -1779,6 +1804,8 @@ impl TestRenderer {
                 depth_stencil_attachment: None,
                 timestamp_writes: None,
                 occlusion_query_set: None,
+                // wgpu 29 renamed the pipeline's `multiview` and gave the pass one too.
+                multiview_mask: None,
             });
             prim.draw(&pipeline, &mut pass);
         }
@@ -1831,7 +1858,7 @@ impl TestRenderer {
             &self.queue,
             TextureFormat::Rgba8Unorm,
         );
-        let viewport = Viewport::with_physical_size(Size::new(width, height), 1.0);
+        let viewport = Viewport::with_physical_size(Size::new(width, height), dpi(1.0));
         let target = self.device.create_texture(&TextureDescriptor {
             label: None,
             size: Extent3d {
@@ -1880,6 +1907,8 @@ impl TestRenderer {
                 depth_stencil_attachment: None,
                 timestamp_writes: None,
                 occlusion_query_set: None,
+                // wgpu 29 renamed the pipeline's `multiview` and gave the pass one too.
+                multiview_mask: None,
             });
             let sx = bounds.x.max(0.0) as u32;
             let sy = bounds.y.max(0.0) as u32;
@@ -1944,7 +1973,7 @@ impl TestRenderer {
         );
         // `width`/`height` are PHYSICAL; bounds/clips are LOGICAL, so the scissor
         // and the viewport scale must convert between them like iced does.
-        let viewport = Viewport::with_physical_size(Size::new(width, height), scale);
+        let viewport = Viewport::with_physical_size(Size::new(width, height), dpi(scale));
         let target = self.device.create_texture(&TextureDescriptor {
             label: None,
             size: Extent3d {
@@ -1995,6 +2024,8 @@ impl TestRenderer {
                     depth_stencil_attachment: None,
                     timestamp_writes: None,
                     occlusion_query_set: None,
+                    // wgpu 29 renamed the pipeline's `multiview` and gave the pass one too.
+                    multiview_mask: None,
                 });
                 let sx = (bounds.x * scale).max(0.0) as u32;
                 let sy = (bounds.y * scale).max(0.0) as u32;
@@ -4803,7 +4834,7 @@ fn render_pipeline_frame(
     use iced_wgpu::primitive::{Pipeline, Primitive};
 
     let full = Rectangle::new(Point::ORIGIN, Size::new(w as f32, h as f32));
-    let viewport = Viewport::with_physical_size(Size::new(w, h), 1.0);
+    let viewport = Viewport::with_physical_size(Size::new(w, h), dpi(1.0));
     for p in prims {
         p.prepare(pipeline, &r.device, &r.queue, &full, &viewport);
     }
@@ -4850,6 +4881,8 @@ fn render_pipeline_frame(
             depth_stencil_attachment: None,
             timestamp_writes: None,
             occlusion_query_set: None,
+            // wgpu 29 renamed the pipeline's `multiview` and gave the pass one too.
+            multiview_mask: None,
         });
         // The first draw submits the deferred cull compute (production order).
         for p in prims {
@@ -4921,7 +4954,7 @@ fn pipeline_frame_bounded(
     use iced_wgpu::graphics::Viewport;
     use iced_wgpu::primitive::{Pipeline, Primitive};
 
-    let viewport = Viewport::with_physical_size(Size::new(w, h), 1.0);
+    let viewport = Viewport::with_physical_size(Size::new(w, h), dpi(1.0));
     for (p, bounds) in prims {
         p.prepare(pipeline, &r.device, &r.queue, bounds, &viewport);
     }
@@ -4968,6 +5001,8 @@ fn pipeline_frame_bounded(
             depth_stencil_attachment: None,
             timestamp_writes: None,
             occlusion_query_set: None,
+            // wgpu 29 renamed the pipeline's `multiview` and gave the pass one too.
+            multiview_mask: None,
         });
         // The first draw submits the deferred cull compute (production order).
         for (p, bounds) in prims {
@@ -5815,7 +5850,7 @@ fn cull_dispatch_skipped_while_index_valid() {
     let r = shared_renderer();
     let (w, h) = (256u32, 256u32);
     let full = Rectangle::new(Point::ORIGIN, Size::new(w as f32, h as f32));
-    let viewport = Viewport::with_physical_size(Size::new(w, h), 1.0);
+    let viewport = Viewport::with_physical_size(Size::new(w, h), dpi(1.0));
     let style = Style::solid(rgba(0.3, 0.4, 0.5, 1.0));
 
     let frame = |pipeline: &mut SdfPipeline,
@@ -6084,7 +6119,7 @@ fn measure_idle_prepare_cost() {
     let zoom = 0.24131_f32;
     let cam = [-327.7_f32, -132.0];
     let full = Rectangle::new(Point::ORIGIN, Size::new(w as f32, h as f32));
-    let viewport = Viewport::with_physical_size(Size::new(w, h), 1.0);
+    let viewport = Viewport::with_physical_size(Size::new(w, h), dpi(1.0));
 
     let dark = Style::solid(rgba(0.12, 0.13, 0.16, 1.0));
     let fill_style = Style::solid(rgba(0.30, 0.32, 0.40, 1.0));
@@ -6215,7 +6250,7 @@ fn measure_drag_prepare_cost() {
     let zoom = 0.24131_f32;
     let cam = [-327.7_f32, -132.0];
     let full = Rectangle::new(Point::ORIGIN, Size::new(w as f32, h as f32));
-    let viewport = Viewport::with_physical_size(Size::new(w, h), 1.0);
+    let viewport = Viewport::with_physical_size(Size::new(w, h), dpi(1.0));
 
     let dark = Style::solid(rgba(0.12, 0.13, 0.16, 1.0));
     let fill_style = Style::solid(rgba(0.30, 0.32, 0.40, 1.0));
@@ -7296,7 +7331,7 @@ fn styles_dedup_across_identical_entries() {
 
     let r = shared_renderer();
     let (w, h) = (256u32, 256u32);
-    let viewport = Viewport::with_physical_size(Size::new(w, h), 1.0);
+    let viewport = Viewport::with_physical_size(Size::new(w, h), dpi(1.0));
     let mut pipeline = SdfPipeline::new(&r.device, &r.queue, TextureFormat::Rgba8Unorm);
 
     let style_a = Style::solid(rgba(0.3, 0.4, 0.5, 1.0));
@@ -7524,7 +7559,7 @@ fn prepare_assigns_draw_slots_independent_of_draw_order() {
     let r = shared_renderer();
     let (w, h) = (64u32, 64u32);
     let full = Rectangle::new(Point::ORIGIN, Size::new(w as f32, h as f32));
-    let viewport = Viewport::with_physical_size(Size::new(w, h), 1.0);
+    let viewport = Viewport::with_physical_size(Size::new(w, h), dpi(1.0));
     let style = Style::solid(rgba(1.0, 0.0, 0.0, 1.0));
 
     let mut pipeline = SdfPipeline::new(&r.device, &r.queue, TextureFormat::Rgba8Unorm);

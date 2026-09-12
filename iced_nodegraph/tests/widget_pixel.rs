@@ -22,12 +22,10 @@ use iced::advanced::widget::{Tree, Widget};
 use iced::advanced::{Layout, layout, mouse, renderer};
 use iced::widget::text;
 use iced::{Color, Element, Length, Point, Rectangle, Size, Theme};
-use iced_wgpu::core::clipboard;
 
 use common::shared;
 use iced_nodegraph::{ColorQuad, NodeGraph, NodeStyle, default_node_style, node};
 use iced_wgpu::Renderer;
-use iced_wgpu::graphics::Viewport;
 
 const W: u32 = 320;
 const H: u32 = 240;
@@ -63,7 +61,7 @@ fn render_one_node() -> Option<Vec<[u8; 4]>> {
         Element::from(text("Hi")),
     ));
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
     let layout_node = graph.layout(
         &mut tree,
         &*renderer,
@@ -73,8 +71,8 @@ fn render_one_node() -> Option<Vec<[u8; 4]>> {
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
     // One update syncs the controlled `camera()` into the widget camera.
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -100,7 +98,7 @@ fn render_one_node() -> Option<Vec<[u8; 4]>> {
     );
 
     let bytes = renderer.screenshot(
-        &Viewport::with_physical_size(Size::new(W, H), 1.0),
+        &common::viewport(Size::new(W, H), 1.0),
         Color::TRANSPARENT,
     );
     Some(bytes.as_chunks::<4>().0.to_vec())
@@ -225,7 +223,7 @@ fn zoomout_grid_missing_nodes_at(scale: f32, frames: u32, cam: Point, zoom: f32)
             );
         }
 
-        let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Renderer>);
+        let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
         let layout_node = graph.layout(
             &mut tree,
             &*renderer,
@@ -233,8 +231,8 @@ fn zoomout_grid_missing_nodes_at(scale: f32, frames: u32, cam: Point, zoom: f32)
         );
         let layout = Layout::new(&layout_node);
 
-        let mut msgs: Vec<()> = Vec::new();
-        let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+        let mut msgs = common::bus::<()>();
+        let mut shell = common::shell(&mut msgs);
         graph.update(
             &mut tree,
             &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -260,7 +258,7 @@ fn zoomout_grid_missing_nodes_at(scale: f32, frames: u32, cam: Point, zoom: f32)
         );
 
         let bytes = renderer.screenshot(
-            &Viewport::with_physical_size(Size::new(pw, ph), scale),
+            &common::viewport(Size::new(pw, ph), scale),
             Color::TRANSPARENT,
         );
         px = bytes.as_chunks::<4>().0.to_vec();
@@ -393,7 +391,7 @@ fn offscreen_node_does_not_desync_later_nodes() {
         );
     }
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
     let layout_node = graph.layout(
         &mut tree,
         &*renderer,
@@ -402,8 +400,8 @@ fn offscreen_node_does_not_desync_later_nodes() {
     let layout = Layout::new(&layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(GW as f32, GH as f32));
 
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -428,7 +426,7 @@ fn offscreen_node_does_not_desync_later_nodes() {
     );
 
     let bytes = renderer.screenshot(
-        &Viewport::with_physical_size(Size::new(VW, GH), 1.0),
+        &common::viewport(Size::new(VW, GH), 1.0),
         Color::from_rgb(0.0, 0.0, 0.0),
     );
     let px: Vec<[u8; 4]> = bytes.as_chunks::<4>().0.to_vec();
@@ -530,7 +528,7 @@ fn render_node_selection(selected: bool) -> Option<Vec<[u8; 4]>> {
         .selected(selected),
     );
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
     let layout_node = graph.layout(
         &mut tree,
         &*renderer,
@@ -539,8 +537,8 @@ fn render_node_selection(selected: bool) -> Option<Vec<[u8; 4]>> {
     let layout = Layout::new(&layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -564,7 +562,7 @@ fn render_node_selection(selected: bool) -> Option<Vec<[u8; 4]>> {
         &viewport_rect,
     );
     let bytes = renderer.screenshot(
-        &Viewport::with_physical_size(Size::new(W, H), 1.0),
+        &common::viewport(Size::new(W, H), 1.0),
         Color::TRANSPARENT,
     );
     Some(bytes.as_chunks::<4>().0.to_vec())
@@ -607,7 +605,7 @@ fn render_pin_shape(shape: iced_nodegraph::PinShape) -> Option<Vec<[u8; 4]>> {
         }),
     );
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
     let layout_node = graph.layout(
         &mut tree,
         &*renderer,
@@ -616,8 +614,8 @@ fn render_pin_shape(shape: iced_nodegraph::PinShape) -> Option<Vec<[u8; 4]>> {
     let layout = Layout::new(&layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -641,7 +639,7 @@ fn render_pin_shape(shape: iced_nodegraph::PinShape) -> Option<Vec<[u8; 4]>> {
         &viewport_rect,
     );
     let bytes = renderer.screenshot(
-        &Viewport::with_physical_size(Size::new(W, H), 1.0),
+        &common::viewport(Size::new(W, H), 1.0),
         Color::TRANSPARENT,
     );
     Some(bytes.as_chunks::<4>().0.to_vec())
@@ -759,7 +757,7 @@ fn render_routed_edge(scene: RouteScene) -> Option<Vec<[u8; 4]>> {
         graph = graph.push_anchor(anchor(ANCHOR, Point::new(115.0, 160.0)));
     }
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
     let layout_node = graph.layout(
         &mut tree,
         &*renderer,
@@ -768,8 +766,8 @@ fn render_routed_edge(scene: RouteScene) -> Option<Vec<[u8; 4]>> {
     let layout = Layout::new(&layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     let mut feed =
         |graph: &mut NodeGraph<'static, iced_nodegraph::Indexed, (), Theme, Renderer>,
          tree: &mut Tree,
@@ -844,7 +842,7 @@ fn render_routed_edge(scene: RouteScene) -> Option<Vec<[u8; 4]>> {
     );
 
     let bytes = renderer.screenshot(
-        &Viewport::with_physical_size(Size::new(W, H), 1.0),
+        &common::viewport(Size::new(W, H), 1.0),
         Color::TRANSPARENT,
     );
     Some(bytes.as_chunks::<4>().0.to_vec())
@@ -898,7 +896,7 @@ fn render_route_drag(route: &[usize], drag: bool) -> Option<Vec<[u8; 4]>> {
         .route(route.to_vec()),
     );
 
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
     let layout_node = graph.layout(
         &mut tree,
         &*renderer,
@@ -907,8 +905,8 @@ fn render_route_drag(route: &[usize], drag: bool) -> Option<Vec<[u8; 4]>> {
     let layout = Layout::new(&layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
     let mut cursor = mouse::Cursor::Unavailable;
     // One event before anything else, so `update` syncs `camera()` into the
     // camera and picks up the viewport origin. Without it a frame that feeds no
@@ -970,7 +968,7 @@ fn render_route_drag(route: &[usize], drag: bool) -> Option<Vec<[u8; 4]>> {
     );
 
     let bytes = renderer.screenshot(
-        &Viewport::with_physical_size(Size::new(W, H), 1.0),
+        &common::viewport(Size::new(W, H), 1.0),
         Color::TRANSPARENT,
     );
     Some(bytes.as_chunks::<4>().0.to_vec())
@@ -1060,7 +1058,7 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
     ];
 
     let mut graph = scene(&[ANCHOR]);
-    let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
     let layout_node = graph.layout(
         &mut tree,
         &*renderer,
@@ -1068,12 +1066,12 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
     );
     let layout = Layout::new(&layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
-    let mut msgs: Vec<()> = Vec::new();
-    let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
+    let mut msgs = common::bus::<()>();
+    let mut shell = common::shell(&mut msgs);
 
     for (route, event, at) in steps {
         let mut g = scene(route);
-        tree.diff(&g as &dyn Widget<(), Theme, Renderer>);
+        tree.diff(&mut g as &mut dyn Widget<(), Theme, Renderer>);
         g.update(
             &mut tree,
             &event,
@@ -1086,8 +1084,8 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
     }
 
     // The frame the user is looking at: snapped back on, host at `at_reattach`.
-    let final_graph = scene(at_reattach);
-    tree.diff(&final_graph as &dyn Widget<(), Theme, Renderer>);
+    let mut final_graph = scene(at_reattach);
+    tree.diff(&mut final_graph as &mut dyn Widget<(), Theme, Renderer>);
     final_graph.draw(
         &tree,
         renderer,
@@ -1100,7 +1098,7 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
         &viewport_rect,
     );
     let bytes = renderer.screenshot(
-        &Viewport::with_physical_size(Size::new(W, H), 1.0),
+        &common::viewport(Size::new(W, H), 1.0),
         Color::TRANSPARENT,
     );
     let _ = &mut graph;

@@ -579,20 +579,36 @@ mod tests {
     /// `text`. Reconciling the content directly (instead of through
     /// `Tree::diff`) skipped the tag comparison and kept the stale state, and
     /// the next access downcast it to the wrong type and panicked.
+    /// A tree grown the way the runtime grows one.
+    ///
+    /// On master `Tree::new` makes the root and nothing else — the widget's
+    /// own `diff` is what fills in the children — so a tree is only complete
+    /// once it has been reconciled.
+    fn grown(element: &mut Element<'_, (), iced::Theme, iced::Renderer>) -> Tree {
+        let mut tree = Tree::new(&*element);
+        tree.diff(element);
+        tree
+    }
+
     #[test]
     fn content_tree_is_rebuilt_when_the_content_type_changes() {
-        let stateful: Element<'_, (), iced::Theme, iced::Renderer> =
+        let mut stateful: Element<'_, (), iced::Theme, iced::Renderer> =
             node_pin(PinSide::Left, 0usize, text_input("", "x")).into();
-        let mut tree = Tree::new(&stateful);
+        let mut tree = grown(&mut stateful);
         let stateful_tag = tree.children[0].tag;
 
-        let stateless: Element<'_, (), iced::Theme, iced::Renderer> =
+        // `Tree::diff` takes `BorrowMut` on master, so the element it is
+        // reconciled against has to be held mutably.
+        let mut stateless: Element<'_, (), iced::Theme, iced::Renderer> =
             node_pin(PinSide::Left, 0usize, text("y")).into();
-        tree.diff(&stateless);
+        tree.diff(&mut stateless);
+
+        let mut fresh: Element<'_, (), iced::Theme, iced::Renderer> =
+            node_pin(PinSide::Left, 0usize, text("y")).into();
 
         assert_eq!(tree.children.len(), 1);
         assert_ne!(tree.children[0].tag, stateful_tag);
-        assert_eq!(tree.children[0].tag, Tree::new(&stateless).children[0].tag);
+        assert_eq!(tree.children[0].tag, grown(&mut fresh).children[0].tag);
     }
 
     /// The pin's own state survives a content change: the pin tag is the same,
@@ -602,9 +618,9 @@ mod tests {
         let before: Element<'_, (), iced::Theme, iced::Renderer> =
             node_pin(PinSide::Left, 7usize, text("a")).into();
         let mut tree = Tree::new(&before);
-        let after: Element<'_, (), iced::Theme, iced::Renderer> =
+        let mut after: Element<'_, (), iced::Theme, iced::Renderer> =
             node_pin(PinSide::Left, 7usize, text_input("", "b")).into();
-        tree.diff(&after);
+        tree.diff(&mut after);
 
         assert_eq!(tree.tag, tree::Tag::of::<PinSlot>());
         let slot = tree.state.downcast_ref::<PinSlot>();
