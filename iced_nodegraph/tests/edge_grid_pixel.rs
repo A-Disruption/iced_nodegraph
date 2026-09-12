@@ -112,7 +112,6 @@ fn render_edge_grid() -> Option<Vec<[u8; 4]>> {
 
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -121,7 +120,6 @@ fn render_edge_grid() -> Option<Vec<[u8; 4]>> {
         layout,
         mouse::Cursor::Unavailable,
         &*renderer,
-        &mut clipboard,
         &mut shell,
         &viewport_rect,
     );
@@ -333,7 +331,6 @@ fn render_minimal_edges() -> Option<Vec<[u8; 4]>> {
 
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -342,7 +339,6 @@ fn render_minimal_edges() -> Option<Vec<[u8; 4]>> {
         layout,
         mouse::Cursor::Unavailable,
         &*renderer,
-        &mut clipboard,
         &mut shell,
         &viewport_rect,
     );

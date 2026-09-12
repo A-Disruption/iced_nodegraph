@@ -41,11 +41,11 @@ demo_shader_editor = { path = "demos/shader_editor" }
 #
 # `iced` itself is only for the demo binaries and for tests/doctests, and it
 # keeps `default-features = false` so each member opts in explicitly.
-iced = { version = "0.14", default-features = false }
-iced_widget = "0.14"
-iced_wgpu = "0.14"
-iced_runtime = "0.14"
-iced_test = "0.14"
+iced = { version = "0.15.0-dev", default-features = false }
+iced_widget = "0.15.0-dev"
+iced_wgpu = "0.15.0-dev"
+iced_runtime = "0.15.0-dev"
+iced_test = "0.15.0-dev"
 
 # 0.1.1 is the first release that does not depend on the `iced` umbrella crate.
 # Anything older re-enables iced's defaults for the whole demo graph, which is
@@ -80,3 +80,14 @@ serde_json = "1.0"
 
 [profile.dev]
 opt-level = 1
+
+# 0.15 is unreleased, so this is not optional: cargo cannot resolve
+# `0.15.0-dev` from crates.io without it. Pinned to one revision so every
+# crate in the graph -- and every consumer patching to the same one -- ends up
+# with a single `iced_core`, which is what keeps `Element` one type.
+[patch.crates-io]
+iced = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }
+iced_widget = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }
+iced_wgpu = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }
+iced_runtime = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }
+iced_test = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }

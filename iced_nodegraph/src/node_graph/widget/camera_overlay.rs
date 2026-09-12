@@ -89,13 +89,12 @@ where
         layout: Layout<'_>,
         cursor: mouse::Cursor,
         renderer: &Renderer,
-        clipboard: &mut dyn Clipboard,
         shell: &mut Shell<'_, Message>,
     ) {
         let cursor = self.cursor(cursor);
         self.content
             .as_overlay_mut()
-            .update(event, layout, cursor, renderer, clipboard, shell);
+            .update(event, layout, cursor, renderer, shell);
     }
 
     fn mouse_interaction(

@@ -86,7 +86,6 @@ impl overlay::Overlay<(), Theme, Recorder> for ProbeOverlay {
         _layout: Layout<'_>,
         cursor: mouse::Cursor,
         _renderer: &Recorder,
-        _clipboard: &mut dyn clipboard::Clipboard,
         _shell: &mut iced_wgpu::core::Shell<'_, ()>,
     ) {
         self.log.cursor.set(cursor.position());

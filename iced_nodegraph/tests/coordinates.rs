@@ -111,7 +111,6 @@ fn draw_at_origin(
     // from the unset last-synced value); the event itself is a no-op here.
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -120,7 +119,6 @@ fn draw_at_origin(
         layout,
         mouse::Cursor::Unavailable,
         &renderer,
-        &mut clipboard,
         &mut shell,
         &viewport,
     );
@@ -205,7 +203,6 @@ fn click_select(
 
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     let cursor = mouse::Cursor::Available(screen);
 
     // First a CursorMoved so the widget syncs `camera()` and tracks the cursor,
@@ -220,7 +217,6 @@ fn click_select(
             layout,
             cursor,
             &renderer,
-            &mut clipboard,
             &mut shell,
             &viewport,
         );
@@ -374,7 +370,6 @@ fn selection_box_primitives(
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
 
     let send = |graph: &mut Graph<()>,
                 tree: &mut Tree,
@@ -400,7 +395,6 @@ fn selection_box_primitives(
         &mut graph,
         &mut tree,
         &mut shell,
-        &mut clipboard,
         &renderer,
         iced::Event::Mouse(mouse::Event::CursorMoved { position: p1 }),
         p1,
@@ -409,7 +403,6 @@ fn selection_box_primitives(
         &mut graph,
         &mut tree,
         &mut shell,
-        &mut clipboard,
         &renderer,
         iced::Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)),
         p1,
@@ -418,7 +411,6 @@ fn selection_box_primitives(
         &mut graph,
         &mut tree,
         &mut shell,
-        &mut clipboard,
         &renderer,
         iced::Event::Mouse(mouse::Event::CursorMoved { position: p2 }),
         p2,
@@ -648,7 +640,6 @@ fn recipe_hash_is_stable_across_120_frames() {
         // across the 120 frames while the geometry must not.
         let mut msgs: Vec<()> = Vec::new();
         let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-        let mut clipboard = clipboard::Null;
         graph.update(
             &mut tree,
             &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -657,7 +648,6 @@ fn recipe_hash_is_stable_across_120_frames() {
             layout,
             mouse::Cursor::Unavailable,
             &renderer,
-            &mut clipboard,
             &mut shell,
             &viewport,
         );
@@ -744,7 +734,6 @@ fn hosted_content_sandwiched_between_sdf_layers() {
 
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -753,7 +742,6 @@ fn hosted_content_sandwiched_between_sdf_layers() {
         layout,
         mouse::Cursor::Unavailable,
         &renderer,
-        &mut clipboard,
         &mut shell,
         &viewport,
     );
@@ -950,7 +938,6 @@ fn run_events_at<Msg: 'static>(
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     let mut msgs: Vec<Msg> = Vec::new();
-    let mut clipboard = clipboard::Null;
     for (event, cursor) in events {
         let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
         graph.update(
@@ -959,7 +946,6 @@ fn run_events_at<Msg: 'static>(
             layout,
             *cursor,
             &renderer,
-            &mut clipboard,
             &mut shell,
             &viewport,
         );
@@ -1315,14 +1301,12 @@ fn interaction_at(
     // One update syncs `camera()` into the widget camera and its viewport origin.
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved { position: cursor }),
         layout,
         mouse::Cursor::Available(cursor),
         &renderer,
-        &mut clipboard,
         &mut shell,
         &viewport,
     );
@@ -1503,14 +1487,12 @@ fn focus_operation_commits_once_per_request() {
 
     let send = |graph: &mut Graph<(Point, f32)>, tree: &mut Tree, msgs: &mut Vec<(Point, f32)>| {
         let mut shell = iced_wgpu::core::Shell::new(msgs);
-        let mut clipboard = clipboard::Null;
         graph.update(
             tree,
             &no_op_event,
             layout,
             mouse::Cursor::Unavailable,
             &renderer,
-            &mut clipboard,
             &mut shell,
             &viewport,
         );
@@ -1576,7 +1558,6 @@ fn run_events_collecting_redraw<Msg: 'static>(
 
     let mut msgs: Vec<Msg> = Vec::new();
     let mut requests = Vec::new();
-    let mut clipboard = clipboard::Null;
     for (event, cursor) in events {
         let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
         graph.update(
@@ -1585,7 +1566,6 @@ fn run_events_collecting_redraw<Msg: 'static>(
             layout,
             *cursor,
             &renderer,
-            &mut clipboard,
             &mut shell,
             &viewport,
         );
@@ -1680,7 +1660,6 @@ fn tween_converges_under_simulated_iced_redraw_loop() {
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     let mut request = focus_operation(Id::new("g"), FocusTarget::<Indexed>::All, options);
     graph.operate(&mut tree, layout, &renderer, &mut request);
-    let mut clipboard = clipboard::Null;
 
     let mut msgs: Vec<(Point, f32)> = Vec::new();
     let mut frame_at = iced::time::Instant::now();
@@ -1703,7 +1682,6 @@ fn tween_converges_under_simulated_iced_redraw_loop() {
                 layout,
                 mouse::Cursor::Unavailable,
                 &renderer,
-                &mut clipboard,
                 &mut shell,
                 &viewport,
             );
@@ -1840,7 +1818,6 @@ fn committed_fit(
     graph.operate(&mut tree, layout, &renderer, &mut request);
 
     let mut msgs: Vec<(Point, f32)> = Vec::new();
-    let mut clipboard = clipboard::Null;
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
     graph.update(
         &mut tree,
@@ -1850,7 +1827,6 @@ fn committed_fit(
         layout,
         mouse::Cursor::Unavailable,
         &renderer,
-        &mut clipboard,
         &mut shell,
         &viewport,
     );
@@ -2009,7 +1985,6 @@ fn graph_info_is_delivered_one_frame_behind() {
     );
     let layout = Layout::with_offset(Vector::ZERO, &layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
-    let mut clipboard = clipboard::Null;
     let redraw = || {
         iced::Event::Window(iced::window::Event::RedrawRequested(
             iced::time::Instant::now(),
@@ -2024,7 +1999,6 @@ fn graph_info_is_delivered_one_frame_behind() {
             layout,
             mouse::Cursor::Unavailable,
             renderer,
-            &mut clipboard,
             &mut shell,
             &viewport,
         );

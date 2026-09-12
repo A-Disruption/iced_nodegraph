@@ -2000,12 +2000,6 @@ impl<'a, I: Ids, Message, Theme: Catalog, Renderer> NodeGraph<'a, I, Message, Th
 
     /// The nodes' world positions paired with their content elements, in push
     /// order. Keeps the `Widget` impl's tree walks independent of `Node`'s shape.
-    pub(super) fn elements_iter(
-        &self,
-    ) -> impl Iterator<Item = (Point, &Element<'a, Message, Theme, Renderer>)> {
-        self.nodes.iter().map(|node| (node.position, &node.element))
-    }
-
     pub(super) fn elements_iter_mut(
         &mut self,
     ) -> impl Iterator<Item = (Point, &mut Element<'a, Message, Theme, Renderer>)> {

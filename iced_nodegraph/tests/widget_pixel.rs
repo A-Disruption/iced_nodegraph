@@ -75,7 +75,6 @@ fn render_one_node() -> Option<Vec<[u8; 4]>> {
     // One update syncs the controlled `camera()` into the widget camera.
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -84,7 +83,6 @@ fn render_one_node() -> Option<Vec<[u8; 4]>> {
         layout,
         mouse::Cursor::Unavailable,
         &*renderer,
-        &mut clipboard,
         &mut shell,
         &viewport_rect,
     );
@@ -237,7 +235,6 @@ fn zoomout_grid_missing_nodes_at(scale: f32, frames: u32, cam: Point, zoom: f32)
 
         let mut msgs: Vec<()> = Vec::new();
         let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-        let mut clipboard = clipboard::Null;
         graph.update(
             &mut tree,
             &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -246,7 +243,6 @@ fn zoomout_grid_missing_nodes_at(scale: f32, frames: u32, cam: Point, zoom: f32)
             layout,
             mouse::Cursor::Unavailable,
             &*renderer,
-            &mut clipboard,
             &mut shell,
             &viewport_rect,
         );
@@ -408,7 +404,6 @@ fn offscreen_node_does_not_desync_later_nodes() {
 
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -417,7 +412,6 @@ fn offscreen_node_does_not_desync_later_nodes() {
         layout,
         mouse::Cursor::Unavailable,
         &*renderer,
-        &mut clipboard,
         &mut shell,
         &viewport_rect,
     );
@@ -547,7 +541,6 @@ fn render_node_selection(selected: bool) -> Option<Vec<[u8; 4]>> {
 
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -556,7 +549,6 @@ fn render_node_selection(selected: bool) -> Option<Vec<[u8; 4]>> {
         layout,
         mouse::Cursor::Unavailable,
         &*renderer,
-        &mut clipboard,
         &mut shell,
         &viewport_rect,
     );
@@ -626,7 +618,6 @@ fn render_pin_shape(shape: iced_nodegraph::PinShape) -> Option<Vec<[u8; 4]>> {
 
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     graph.update(
         &mut tree,
         &iced::Event::Mouse(mouse::Event::CursorMoved {
@@ -635,7 +626,6 @@ fn render_pin_shape(shape: iced_nodegraph::PinShape) -> Option<Vec<[u8; 4]>> {
         layout,
         mouse::Cursor::Unavailable,
         &*renderer,
-        &mut clipboard,
         &mut shell,
         &viewport_rect,
     );
@@ -780,7 +770,6 @@ fn render_routed_edge(scene: RouteScene) -> Option<Vec<[u8; 4]>> {
 
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     let mut feed =
         |graph: &mut NodeGraph<'static, iced_nodegraph::Indexed, (), Theme, Renderer>,
          tree: &mut Tree,
@@ -792,7 +781,6 @@ fn render_routed_edge(scene: RouteScene) -> Option<Vec<[u8; 4]>> {
                 layout,
                 cursor,
                 &*renderer,
-                &mut clipboard,
                 &mut shell,
                 &viewport_rect,
             );
@@ -921,7 +909,6 @@ fn render_route_drag(route: &[usize], drag: bool) -> Option<Vec<[u8; 4]>> {
 
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
     let mut cursor = mouse::Cursor::Unavailable;
     // One event before anything else, so `update` syncs `camera()` into the
     // camera and picks up the viewport origin. Without it a frame that feeds no
@@ -935,7 +922,6 @@ fn render_route_drag(route: &[usize], drag: bool) -> Option<Vec<[u8; 4]>> {
         layout,
         mouse::Cursor::Unavailable,
         &*renderer,
-        &mut clipboard,
         &mut shell,
         &viewport_rect,
     );
@@ -964,7 +950,6 @@ fn render_route_drag(route: &[usize], drag: bool) -> Option<Vec<[u8; 4]>> {
                 layout,
                 mouse::Cursor::Available(at),
                 &*renderer,
-                &mut clipboard,
                 &mut shell,
                 &viewport_rect,
             );
@@ -1085,7 +1070,6 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
     let mut msgs: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut msgs);
-    let mut clipboard = clipboard::Null;
 
     for (route, event, at) in steps {
         let mut g = scene(route);
@@ -1096,7 +1080,6 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
             layout,
             mouse::Cursor::Available(at),
             &*renderer,
-            &mut clipboard,
             &mut shell,
             &viewport_rect,
         );

@@ -67,7 +67,6 @@ impl<Message> Widget<Message, Theme, Recorder> for ViewportRecorder {
         _layout: Layout<'_>,
         _cursor: mouse::Cursor,
         _renderer: &Recorder,
-        _clipboard: &mut dyn clipboard::Clipboard,
         _shell: &mut iced_wgpu::core::Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
@@ -242,7 +241,6 @@ fn run_update_with_cursor(graph_w: f32, graph_h: f32, cursor: mouse::Cursor) -> 
 
     let mut messages: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut messages);
-    let mut clipboard = clipboard::Null;
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     graph.update(
@@ -251,7 +249,6 @@ fn run_update_with_cursor(graph_w: f32, graph_h: f32, cursor: mouse::Cursor) -> 
         layout,
         cursor,
         &renderer,
-        &mut clipboard,
         &mut shell,
         &viewport,
     );
@@ -347,7 +344,6 @@ fn update_clips_child_viewport_to_graph_bounds() {
     let outer_viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     let mut shell_messages: Vec<()> = Vec::new();
     let mut shell = iced_wgpu::core::Shell::new(&mut shell_messages);
-    let mut clipboard = clipboard::Null;
     let event = iced::Event::Mouse(mouse::Event::CursorMoved {
         position: Point::new(50.0, 50.0),
     });
@@ -358,7 +354,6 @@ fn update_clips_child_viewport_to_graph_bounds() {
         layout,
         mouse::Cursor::Available(Point::new(50.0, 50.0)),
         &renderer,
-        &mut clipboard,
         &mut shell,
         &outer_viewport,
     );

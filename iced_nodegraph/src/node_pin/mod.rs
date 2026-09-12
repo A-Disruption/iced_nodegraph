@@ -55,7 +55,7 @@
 use std::any::{Any, type_name};
 
 use iced_wgpu::core::{
-    Clipboard, Layout, Shell, Widget, layout, mouse, renderer,
+    Layout, Shell, Widget, layout, mouse, renderer,
     widget::{Tree, tree},
 };
 use iced_widget::core::{Element, Event, Length, Point, Rectangle, Size};
@@ -382,10 +382,6 @@ where
         self.content.as_widget().size()
     }
 
-    fn children(&self) -> Vec<Tree> {
-        vec![Tree::new(&self.content)]
-    }
-
     fn layout(
         &mut self,
         tree: &mut Tree,
@@ -411,7 +407,6 @@ where
         layout: Layout<'_>,
         cursor: mouse::Cursor,
         renderer: &Renderer,
-        clipboard: &mut dyn Clipboard,
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
@@ -431,7 +426,6 @@ where
                 child_layout,
                 cursor,
                 renderer,
-                clipboard,
                 shell,
                 viewport,
             );
@@ -484,11 +478,7 @@ where
         }
     }
 
-    fn size_hint(&self) -> Size<Length> {
-        self.content.as_widget().size_hint()
-    }
-
-    fn diff(&self, tree: &mut Tree) {
+    fn diff(&mut self, tree: &mut Tree) {
         // Reconcile through `Tree::diff_children`, never by calling the content's
         // own `diff` directly: only the former compares widget tags and rebuilds
         // state whose type changed. Diffing the content directly left a stale
@@ -496,7 +486,7 @@ where
         // changed at the same tree position -- which happens as soon as a node is
         // removed from the middle of the graph, since node trees are reconciled by
         // position. The next access downcast that state and panicked.
-        tree.diff_children(std::slice::from_ref(&self.content));
+        tree.diff_children(std::slice::from_mut(&mut self.content));
     }
 }
 
