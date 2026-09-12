@@ -408,7 +408,7 @@ impl Application {
     }
 
     fn stats_panel(&self) -> Element<'_, ApplicationMessage> {
-        let palette = self.current_theme.extended_palette();
+        let palette = self.current_theme.palette();
 
         let counts_line = |label: &str, c: Counts| {
             text(format!(
@@ -536,7 +536,7 @@ fn gpu_rows(info: Option<&GraphInfo>) -> Element<'_, ApplicationMessage> {
 
 /// Translucent chip/panel background shared by the stats panel and its toggle.
 fn panel_style(theme: &Theme) -> container::Style {
-    let palette = theme.extended_palette();
+    let palette = theme.palette();
     let bg = palette.background.base.color;
     container::Style {
         background: Some(iced::Background::Color(Color { a: 0.92, ..bg })),
@@ -550,7 +550,7 @@ fn panel_style(theme: &Theme) -> container::Style {
 }
 
 /// Palette color for stacked-timing op `i`, from the theme's extended palette.
-fn op_color(palette: &iced::theme::palette::Extended, i: usize) -> Color {
+fn op_color(palette: &iced::theme::palette::Palette, i: usize) -> Color {
     match i {
         0 => palette.primary.base.color,
         1 => palette.secondary.base.color,
@@ -599,7 +599,7 @@ impl canvas::Program<ApplicationMessage, Theme> for TimingChart<'_> {
         if n == 0 {
             return vec![frame.into_geometry()];
         }
-        let palette = theme.extended_palette();
+        let palette = theme.palette();
         let max_total = self
             .history
             .iter()

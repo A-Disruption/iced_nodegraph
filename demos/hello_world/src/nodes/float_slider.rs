@@ -146,7 +146,10 @@ where
             let submit_cfg = config.clone();
             row![
                 text("Min").size(10).color(colors::TEXT_MUTED).width(30),
-                text_input("", &min_display)
+                // Master's value takes an `IntoFragment`, which a borrow of a
+                // local cannot satisfy for the element's lifetime — so the
+                // string is moved in.
+                text_input("", min_display)
                     .on_input(move |s| {
                         let mut next = FloatSliderConfig {
                             min_edit: Some(s.clone()),
@@ -181,7 +184,7 @@ where
             let submit_cfg = config.clone();
             row![
                 text("Max").size(10).color(colors::TEXT_MUTED).width(30),
-                text_input("", &max_display)
+                text_input("", max_display)
                     .on_input(move |s| {
                         let mut next = FloatSliderConfig {
                             max_edit: Some(s.clone()),
@@ -216,7 +219,7 @@ where
             let submit_cfg = config.clone();
             row![
                 text("Step").size(10).color(colors::TEXT_MUTED).width(30),
-                text_input("", &step_display)
+                text_input("", step_display)
                     .on_input(move |s| {
                         let mut next = FloatSliderConfig {
                             step_edit: Some(s.clone()),
@@ -332,7 +335,8 @@ fn config_input_style(_: &iced::Theme, status: text_input::Status) -> text_input
             width: 1.0,
             radius: 3.0.into(),
         },
-        icon: colors::TEXT_MUTED,
+        // No `icon`: master dropped the field along with the built-in input
+        // icon, and this field composes none of its own.
         placeholder: Color::from_rgba(1.0, 1.0, 1.0, 0.3),
         value: Color::WHITE,
         selection: colors::PIN_NUMBER,

@@ -20,7 +20,7 @@ pub(super) fn title_bar<'a, Message>(
 where
     Message: 'a,
 {
-    let palette = theme.extended_palette();
+    let palette = theme.palette();
     container(text(title).size(12).width(Length::Fill))
         .width(Length::Fill)
         .padding([2, 8])

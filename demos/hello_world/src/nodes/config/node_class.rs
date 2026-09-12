@@ -55,12 +55,14 @@ where
     );
 
     let selected = target.and_then(|id| candidates.iter().find(|c| &c.id == id).cloned());
-    let picker = pick_list(candidates, selected, move |c: ClassCandidate| {
-        on_target(Some(c.id))
-    })
-    .placeholder("target")
-    .text_size(10)
-    .width(Length::Fill);
+
+    // Master takes the selection first and a label function third, and reports
+    // a pick through `on_select` rather than a constructor argument.
+    let picker = pick_list(selected, candidates, ToString::to_string)
+        .on_select(move |c: ClassCandidate| on_target(Some(c.id)))
+        .placeholder("target")
+        .text_size(10)
+        .width(Length::Fill);
 
     let target_row = row![
         text("target").size(10),

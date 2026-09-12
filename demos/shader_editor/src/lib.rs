@@ -512,7 +512,7 @@ fn create_node_widget<'a>(
     let inputs = node_type.inputs();
     let outputs = node_type.outputs();
 
-    let palette = theme.extended_palette();
+    let palette = theme.palette();
 
     // Title bar - matching hello_world pattern exactly
     let title_bar = container(text(name).size(13).width(Length::Fill))

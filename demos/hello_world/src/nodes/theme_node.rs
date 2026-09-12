@@ -3,11 +3,11 @@
 //! Two palette source nodes whose color pins can be wired straight into config
 //! nodes' color inputs (or a ColorQuad builder) instead of hand-picking colors:
 //!
-//! - [`theme_node`] exposes the basic [`iced::theme::Palette`] (the six flat
-//!   entries).
-//! - [`theme_extended_node`] exposes the
-//!   [`extended_palette`](iced::Theme::extended_palette), each accent group as
-//!   its `base`/`weak`/`strong` step.
+//! - [`theme_node`] exposes the [`Seed`](iced::theme::palette::Seed): the six
+//!   colours a theme is defined by.
+//! - [`theme_extended_node`] exposes the generated
+//!   [`Palette`](iced::theme::palette::Palette), each accent group as its
+//!   `base`/`weak`/`strong` step.
 //!
 //! Both resolve from the current theme during propagation, so they follow theme
 //! changes live.
@@ -44,7 +44,11 @@ where
     .into()
 }
 
-/// Creates a Theme node exposing the basic [`iced::theme::Palette`] as outputs.
+/// Creates a Theme node exposing the [`iced::theme::palette::Seed`] as outputs.
+///
+/// The seed is the six colours a theme is *defined* by. It is what this node
+/// showed when `Palette` itself was flat; master generates the whole palette
+/// from it, and that generated one is what [`theme_extended_node`] shows.
 pub fn theme_node<'a, Message>(theme: &'a iced::Theme) -> iced::Element<'a, Message>
 where
     Message: Clone + 'a,
@@ -52,15 +56,15 @@ where
     use pins::theme as t;
 
     let style = NodeContentStyle::output(theme);
-    let p = theme.palette();
+    let seed = theme.seed();
 
     let content = column![
-        palette_row("background", t::BACKGROUND, p.background),
-        palette_row("text", t::TEXT, p.text),
-        palette_row("primary", t::PRIMARY, p.primary),
-        palette_row("success", t::SUCCESS, p.success),
-        palette_row("warning", t::WARNING, p.warning),
-        palette_row("danger", t::DANGER, p.danger),
+        palette_row("background", t::BACKGROUND, seed.background),
+        palette_row("text", t::TEXT, seed.text),
+        palette_row("primary", t::PRIMARY, seed.primary),
+        palette_row("success", t::SUCCESS, seed.success),
+        palette_row("warning", t::WARNING, seed.warning),
+        palette_row("danger", t::DANGER, seed.danger),
     ]
     .spacing(4);
 
@@ -73,7 +77,7 @@ where
 }
 
 /// Creates a Theme Extended node exposing the
-/// [`extended_palette`](iced::Theme::extended_palette): each accent group as its
+/// generated [`palette`](iced::Theme::palette): each accent group as its
 /// `base`/`weak`/`strong` step.
 pub fn theme_extended_node<'a, Message>(theme: &'a iced::Theme) -> iced::Element<'a, Message>
 where
@@ -82,7 +86,7 @@ where
     use pins::theme_ext as t;
 
     let style = NodeContentStyle::output(theme);
-    let p = theme.extended_palette();
+    let p = theme.palette();
 
     let content = column![
         palette_row("bg base", t::BACKGROUND_BASE, p.background.base.color),

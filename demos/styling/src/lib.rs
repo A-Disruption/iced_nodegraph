@@ -455,7 +455,7 @@ impl Demo for Application {
                     .height(Length::Fill)
                     .padding(15)
                     .style(|theme: &Theme| {
-                        let palette = theme.extended_palette();
+                        let palette = theme.palette();
                         container::Style {
                             background: Some(palette.background.weak.color.into()),
                             ..Default::default()
@@ -511,7 +511,7 @@ impl Application {
 
     fn build_control_panel(&self) -> Element<'_, Message> {
         let theme = &self.current_theme;
-        let palette = theme.extended_palette();
+        let palette = theme.palette();
         let text_color = palette.background.base.text;
 
         let title = text("Style Controls").size(18).color(text_color);
@@ -625,11 +625,14 @@ impl Application {
             Theme::GruvboxDark,
             Theme::GruvboxLight,
         ];
+        // Master takes the selection first and a label function third, and
+        // reports a pick through `on_select`.
         let theme_picker = pick_list(
-            themes,
             Some(self.current_theme.clone()),
-            Message::ChangeTheme,
+            themes,
+            ToString::to_string,
         )
+        .on_select(Message::ChangeTheme)
         .width(Length::Fill);
 
         column![
@@ -674,7 +677,7 @@ impl Application {
             .on_drag_end(|| Message::DragEnded)
             .on_resize(|_, size| Message::FrameResized(size))
             .graph_style(|theme: &Theme| {
-                let line = theme.extended_palette().background.strong.color;
+                let line = theme.palette().background.strong.color;
                 GraphStyle {
                     tiling: Some(TilingBackground::grid(
                         40.0,

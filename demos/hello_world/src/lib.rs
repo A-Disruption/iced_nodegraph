@@ -2787,34 +2787,37 @@ impl Application {
     }
 }
 
-/// Resolves a Theme node output pin to a color from the theme's extended palette.
-/// Returns None for unknown pins.
-/// Resolves a Theme / Theme Extended node output pin to its color. Basic
-/// [`theme`](nodes::pins::theme) labels map to the flat [`Theme::palette`];
-/// [`theme_ext`](nodes::pins::theme_ext) labels map to the graded
-/// [`Theme::extended_palette`]. The two label sets are disjoint, so one lookup
-/// serves both node kinds.
+/// Resolves a Theme / Theme Extended node output pin to its color.
+///
+/// [`theme`](nodes::pins::theme) labels map to the [`Seed`], the six colours a
+/// theme is defined by; [`theme_ext`](nodes::pins::theme_ext) labels map to
+/// the [`Palette`] generated from it, graded per accent group. The two label
+/// sets are disjoint, so one lookup serves both node kinds. `None` for an
+/// unknown pin.
+///
+/// [`Seed`]: iced::theme::palette::Seed
+/// [`Palette`]: iced::theme::palette::Palette
 fn theme_color(theme: &Theme, pin: &PinLabel) -> Option<iced::Color> {
     use nodes::pins::{theme as t, theme_ext as x};
 
-    // Basic palette (flat entries).
-    let pal = theme.palette();
+    // The seed: the flat six a theme is defined by.
+    let seed = theme.seed();
     if *pin == t::BACKGROUND {
-        return Some(pal.background);
+        return Some(seed.background);
     } else if *pin == t::TEXT {
-        return Some(pal.text);
+        return Some(seed.text);
     } else if *pin == t::PRIMARY {
-        return Some(pal.primary);
+        return Some(seed.primary);
     } else if *pin == t::SUCCESS {
-        return Some(pal.success);
+        return Some(seed.success);
     } else if *pin == t::WARNING {
-        return Some(pal.warning);
+        return Some(seed.warning);
     } else if *pin == t::DANGER {
-        return Some(pal.danger);
+        return Some(seed.danger);
     }
 
-    // Extended palette (base/weak/strong per accent group).
-    let p = theme.extended_palette();
+    // The generated palette (base/weak/strong per accent group).
+    let p = theme.palette();
     let color = if *pin == x::BACKGROUND_BASE {
         p.background.base.color
     } else if *pin == x::BACKGROUND_WEAK {
@@ -3380,7 +3383,7 @@ mod tests {
             pins::cfg::NODE_CONFIG,
         );
 
-        let expected = app.current_theme.extended_palette().primary.strong.color;
+        let expected = app.current_theme.palette().primary.strong.color;
         app.propagate_values();
         assert_eq!(
             app.computed.node.fill_color.map(|q| q.near_start),
@@ -3605,7 +3608,7 @@ mod tests {
         app.propagate_values();
 
         let fill = app.computed.selection_box.fill.expect("fill not computed");
-        let base = app.current_theme.extended_palette().primary.base.color;
+        let base = app.current_theme.palette().primary.base.color;
         assert_eq!(fill.a, 0.25);
         assert_eq!((fill.r, fill.g, fill.b), (base.r, base.g, base.b));
     }
@@ -3899,7 +3902,7 @@ mod tests {
     fn classed_node_keeps_its_tint_while_selected() {
         let app = Application::default();
         let theme = app.effective_theme().clone();
-        let palette = theme.extended_palette();
+        let palette = theme.palette();
         let calendar = class_target(&app);
 
         let idle = app.node_style(&calendar, &theme, NodeStatus::Idle);
@@ -3925,7 +3928,7 @@ mod tests {
     fn hovered_anchor_takes_the_accent() {
         let app = Application::default();
         let theme = app.effective_theme().clone();
-        let primary = theme.extended_palette().primary.base.color;
+        let primary = theme.palette().primary.base.color;
 
         let idle = app.anchor_style(&theme, AnchorStatus::Idle);
         let hovered = app.anchor_style(&theme, AnchorStatus::Hovered);
@@ -3946,7 +3949,7 @@ mod tests {
     fn chrome_resolves_from_the_rig() {
         let app = Application::default();
         let theme = app.effective_theme().clone();
-        let palette = theme.extended_palette();
+        let palette = theme.palette();
 
         assert_eq!(app.selection_box_style(&theme).fill.a, 0.15);
         assert_eq!(app.cutting_tool_style(&theme).width, 3.0);
@@ -4121,7 +4124,7 @@ mod tests {
             "pick list did not report the new target: {msgs:?}"
         );
         assert_eq!(class_target(&app), first_workflow);
-        let palette = theme.extended_palette();
+        let palette = theme.palette();
         assert_eq!(
             app.node_style(&first_workflow, &theme, NodeStatus::Idle)
                 .fill_color
