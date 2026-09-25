@@ -46,32 +46,27 @@ struct ProbeLog {
     cursor: Cell<Option<Point>>,
     /// Innermost clip the overlay painted under.
     clip: Cell<Option<Rectangle>>,
-    /// `bounds` the overlay's `layout` was given.
+    /// The window the overlay was laid out against.
     bounds: Cell<Option<Size>>,
 }
 
 struct ProbeOverlay {
-    anchor: Point,
+    layout: Layout,
     log: Rc<ProbeLog>,
 }
 
 impl overlay::Overlay<(), Theme, Recorder> for ProbeOverlay {
-    fn layout(&mut self, _renderer: &Recorder, bounds: Size) -> layout::Node {
-        self.log.bounds.set(Some(bounds));
-        layout::Node::new(Size::new(10.0, 10.0)).move_to(self.anchor)
-    }
     fn draw(
         &self,
         renderer: &mut Recorder,
         _theme: &Theme,
         _style: &renderer::Style,
-        layout: Layout<'_>,
         _cursor: mouse::Cursor,
     ) {
         self.log.clip.set(renderer.clip());
         renderer.fill_quad(
             renderer::Quad {
-                bounds: layout.bounds(),
+                bounds: self.layout.bounds(),
                 border: iced::Border::default(),
                 shadow: iced::Shadow::default(),
                 snap: false,
@@ -82,7 +77,6 @@ impl overlay::Overlay<(), Theme, Recorder> for ProbeOverlay {
     fn update(
         &mut self,
         _event: &iced::Event,
-        _layout: Layout<'_>,
         cursor: mouse::Cursor,
         _renderer: &Recorder,
         _shell: &mut iced_wgpu::core::Shell<'_, ()>,
@@ -94,7 +88,8 @@ impl overlay::Overlay<(), Theme, Recorder> for ProbeOverlay {
 // ---------------------------------------------------------------------------
 // A leaf node-content widget that produces `ProbeOverlay` (mirrors combo_box /
 // tooltip exposing a pop-out). The anchor it captures is its own layout
-// position plus the incoming translation, exactly as the real widgets do.
+// position plus the incoming translation, and it lays itself out against the
+// window it is handed, exactly as the real widgets do.
 // ---------------------------------------------------------------------------
 struct OverlayProbe {
     log: Rc<ProbeLog>,
@@ -104,8 +99,8 @@ impl Widget<(), Theme, Recorder> for OverlayProbe {
     fn size(&self) -> Size<Length> {
         Size::new(Length::Fixed(40.0), Length::Fixed(20.0))
     }
-    fn layout(&mut self, _: &mut Tree, _: &Recorder, limits: &layout::Limits) -> layout::Node {
-        layout::Node::new(limits.resolve(Length::Fixed(40.0), Length::Fixed(20.0), Size::ZERO))
+    fn layout(&mut self, tree: &mut Tree, _: &Recorder, limits: &layout::Limits) {
+        tree.size = limits.resolve(Length::Fixed(40.0), Length::Fixed(20.0), Size::ZERO);
     }
     fn draw(
         &self,
@@ -113,7 +108,7 @@ impl Widget<(), Theme, Recorder> for OverlayProbe {
         _: &mut Recorder,
         _: &Theme,
         _: &renderer::Style,
-        _: Layout<'_>,
+        _: Layout,
         _: mouse::Cursor,
         _: &Rectangle,
     ) {
@@ -121,17 +116,19 @@ impl Widget<(), Theme, Recorder> for OverlayProbe {
     fn overlay<'a>(
         &'a mut self,
         _tree: &'a mut Tree,
-        layout: Layout<'a>,
+        layout: Layout,
         _renderer: &Recorder,
         _viewport: &Rectangle,
         translation: Vector,
-    ) -> Option<overlay::Element<'a, (), Theme, Recorder>> {
+        window: Size,
+    ) -> Vec<overlay::Element<'a, (), Theme, Recorder>> {
         let anchor = layout.position() + translation;
         self.log.anchor.set(Some(anchor));
-        Some(overlay::Element::new(Box::new(ProbeOverlay {
-            anchor,
+        self.log.bounds.set(Some(window));
+        vec![overlay::Element::new(Box::new(ProbeOverlay {
+            layout: Layout::new(Size::new(10.0, 10.0)).move_to(anchor),
             log: self.log.clone(),
-        })))
+        }))]
     }
 }
 
@@ -141,14 +138,14 @@ impl<'a> From<OverlayProbe> for Element<'a, (), Theme, Recorder> {
     }
 }
 
-// A leaf with no overlay (the trait default returns `None`).
+// A leaf with no overlay (the trait default returns none).
 struct PlainLeaf;
 impl Widget<(), Theme, Recorder> for PlainLeaf {
     fn size(&self) -> Size<Length> {
         Size::new(Length::Fixed(40.0), Length::Fixed(20.0))
     }
-    fn layout(&mut self, _: &mut Tree, _: &Recorder, limits: &layout::Limits) -> layout::Node {
-        layout::Node::new(limits.resolve(Length::Fixed(40.0), Length::Fixed(20.0), Size::ZERO))
+    fn layout(&mut self, tree: &mut Tree, _: &Recorder, limits: &layout::Limits) {
+        tree.size = limits.resolve(Length::Fixed(40.0), Length::Fixed(20.0), Size::ZERO);
     }
     fn draw(
         &self,
@@ -156,7 +153,7 @@ impl Widget<(), Theme, Recorder> for PlainLeaf {
         _: &mut Recorder,
         _: &Theme,
         _: &renderer::Style,
-        _: Layout<'_>,
+        _: Layout,
         _: mouse::Cursor,
         _: &Rectangle,
     ) {
@@ -185,7 +182,7 @@ fn graph_with_node(
     camera_zoom: f32,
     element: Element<'static, (), Theme, Recorder>,
     renderer: &Recorder,
-) -> (RecordedGraph, Tree, layout::Node) {
+) -> (RecordedGraph, Tree, Size) {
     let mut graph: RecordedGraph = NodeGraph::default()
         .width(Length::Fixed(400.0))
         .height(Length::Fixed(400.0))
@@ -193,16 +190,17 @@ fn graph_with_node(
     graph = graph.push_node(node(0usize, node_world, element));
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         renderer,
         &layout::Limits::new(Size::ZERO, VIEWPORT),
     );
+    let layout_node = tree.size;
 
     // Sync `camera()` into the widget camera (host value differs from the unset
     // last-synced value); the event itself is a no-op. Mirrors the real
     // pipeline, where update() runs before overlay().
-    let layout = Layout::with_offset(origin, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
     let viewport = Rectangle::new(Point::ORIGIN, VIEWPORT);
     let mut msgs = common::bus::<()>();
     let mut shell = common::shell(&mut msgs);
@@ -232,12 +230,12 @@ fn overlay_forwarded_when_child_has_one() {
         Element::from(OverlayProbe { log: Rc::default() }),
         &renderer,
     );
-    let layout = Layout::new(&layout_node);
+    let layout = Layout::new(layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, VIEWPORT);
 
-    let ov = graph.overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO);
+    let ov = graph.overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO, VIEWPORT);
     assert!(
-        ov.is_some(),
+        !ov.is_empty(),
         "a node whose child produces an overlay must surface it through NodeGraph::overlay",
     );
 }
@@ -253,12 +251,12 @@ fn no_overlay_when_no_child_has_one() {
         Element::from(PlainLeaf),
         &renderer,
     );
-    let layout = Layout::new(&layout_node);
+    let layout = Layout::new(layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, VIEWPORT);
 
-    let ov = graph.overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO);
+    let ov = graph.overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO, VIEWPORT);
     assert!(
-        ov.is_none(),
+        ov.is_empty(),
         "with no child overlay, NodeGraph must yield no overlay (not an empty group)",
     );
 }
@@ -283,21 +281,20 @@ fn overlay_draws_through_camera_transform() {
         Element::from(OverlayProbe { log: Rc::default() }),
         &renderer,
     );
-    let layout = Layout::with_offset(origin, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
     let viewport = Rectangle::new(Point::ORIGIN, VIEWPORT);
 
     let mut ov = graph
-        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO)
+        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO, VIEWPORT)
+        .into_iter()
+        .next()
         .expect("overlay must be present");
-    let onode = ov.as_overlay_mut().layout(&renderer, VIEWPORT);
-    let olayout = Layout::new(&onode);
     ov.as_overlay().draw(
         &mut renderer,
         &Theme::Dark,
         &renderer::Style {
             text_color: Color::WHITE,
         },
-        olayout,
         mouse::Cursor::Unavailable,
     );
 
@@ -345,15 +342,14 @@ fn overlay_receives_the_cursor_in_its_anchor_space() {
         Element::from(OverlayProbe { log: log.clone() }),
         &renderer,
     );
-    let layout = Layout::with_offset(origin, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
     let viewport = Rectangle::new(Point::ORIGIN, VIEWPORT);
 
     let mut ov = graph
-        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO)
+        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO, VIEWPORT)
+        .into_iter()
+        .next()
         .expect("overlay must be present");
-    let onode = ov.as_overlay_mut().layout(&renderer, VIEWPORT);
-    let olayout = Layout::new(&onode);
-
     // Screen pixel where the anchor draws (same mapping as the draw test).
     let screen = Point::new(
         origin.x + (world.x + cam_pos.x) * zoom,
@@ -363,7 +359,6 @@ fn overlay_receives_the_cursor_in_its_anchor_space() {
     let mut shell = common::shell(&mut msgs);
     ov.as_overlay_mut().update(
         &iced::Event::Mouse(mouse::Event::CursorMoved { position: screen }),
-        olayout,
         mouse::Cursor::Available(screen),
         &renderer,
         &mut shell,
@@ -397,13 +392,14 @@ fn overlay_anchored_on_screen_has_room_under_pan() {
         Element::from(OverlayProbe { log: log.clone() }),
         &renderer,
     );
-    let layout = Layout::new(&layout_node);
+    let layout = Layout::new(layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, VIEWPORT);
 
-    let mut ov = graph
-        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO)
+    let _ov = graph
+        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO, VIEWPORT)
+        .into_iter()
+        .next()
         .expect("overlay must be present");
-    let _ = ov.as_overlay_mut().layout(&renderer, VIEWPORT);
 
     let anchor = log.anchor.get().expect("probe captured its anchor");
     let bounds = log.bounds.get().expect("overlay must be laid out");
@@ -419,14 +415,13 @@ fn overlay_anchored_on_screen_has_room_under_pan() {
 
 #[test]
 fn overlay_survives_the_runtime_clip_at_zoom() {
-    // The runtime clips every overlay by the bounds of the node the overlay
-    // returned, computed OUTSIDE the camera transform (iced_core 0.14
-    // `overlay/nested.rs`), and `push_clip` bakes in the transformation active
-    // at entry and REPLACES the parent clip (iced_graphics 0.14 `layer.rs`). So
-    // the node has to keep reporting the untransformed window: a node scaled
-    // down to the layout-space region would clip the pop-out to a fraction of
-    // the screen. Probe placed so its transformed rect is inside the window but
-    // outside `window / zoom` - exactly the band such a node would lose.
+    // Whatever layer the runtime draws the overlays in sits OUTSIDE the camera
+    // transform and spans the untransformed window, and `push_clip` bakes in
+    // the transformation active at entry and REPLACES the parent clip
+    // (iced_graphics `layer.rs`). So the wrapper must not clip the pop-out to
+    // the layout-space region itself: that would cut it to a fraction of the
+    // screen. Probe placed so its transformed rect is inside the window but
+    // outside `window / zoom` - exactly the band such a clip would lose.
     let world = Point::new(300.0, 200.0);
     let zoom = 2.0;
 
@@ -441,15 +436,15 @@ fn overlay_survives_the_runtime_clip_at_zoom() {
         Element::from(OverlayProbe { log: log.clone() }),
         &renderer,
     );
-    let layout = Layout::new(&layout_node);
+    let layout = Layout::new(layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, VIEWPORT);
 
     let mut ov = graph
-        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO)
+        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO, VIEWPORT)
+        .into_iter()
+        .next()
         .expect("overlay must be present");
-    let onode = ov.as_overlay_mut().layout(&renderer, VIEWPORT);
-    let olayout = Layout::new(&onode);
-    let nested_clip = olayout.bounds();
+    let nested_clip = Rectangle::with_size(VIEWPORT);
     renderer.with_layer(nested_clip, |renderer| {
         ov.as_overlay().draw(
             renderer,
@@ -457,7 +452,6 @@ fn overlay_survives_the_runtime_clip_at_zoom() {
             &renderer::Style {
                 text_color: Color::WHITE,
             },
-            olayout,
             mouse::Cursor::Unavailable,
         );
     });
@@ -480,10 +474,11 @@ fn overlay_survives_the_runtime_clip_at_zoom() {
 
 #[test]
 fn overlay_lays_out_in_layout_units() {
-    // The content lays out in layout-absolute space while `bounds` arrives in
+    // The content lays out in zoomed-screen space while the window arrives in
     // screen pixels, so a menu deciding whether it fits below its anchor has to
-    // be handed the region divided by zoom - otherwise at zoom 2 it believes it
+    // be handed the window divided by zoom - otherwise at zoom 2 it believes it
     // has twice the room it has.
+
     let zoom = 2.0;
     let log = Rc::new(ProbeLog::default());
     let renderer = Recorder::detached();
@@ -495,13 +490,14 @@ fn overlay_lays_out_in_layout_units() {
         Element::from(OverlayProbe { log: log.clone() }),
         &renderer,
     );
-    let layout = Layout::new(&layout_node);
+    let layout = Layout::new(layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, VIEWPORT);
 
-    let mut ov = graph
-        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO)
+    let _ov = graph
+        .overlay(&mut tree, layout, &renderer, &viewport, Vector::ZERO, VIEWPORT)
+        .into_iter()
+        .next()
         .expect("overlay must be present");
-    let _ = ov.as_overlay_mut().layout(&renderer, VIEWPORT);
 
     let seen = log.bounds.get().expect("overlay must be laid out");
     let expected = Size::new(VIEWPORT.width / zoom, VIEWPORT.height / zoom);

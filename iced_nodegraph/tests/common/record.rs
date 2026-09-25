@@ -128,7 +128,6 @@ impl renderer::Renderer for Recorder {
 }
 
 impl text::Renderer for Recorder {
-    type Font = iced::Font;
     // Real (GPU-free) types: iced_core's `()` impls are debug_assertions-gated
     // and break release test builds; these tests never lay out text.
     type Paragraph = iced_wgpu::graphics::text::Paragraph;
@@ -143,11 +142,14 @@ impl text::Renderer for Recorder {
     const SCROLL_RIGHT_ICON: char = '0';
     const ICED_LOGO: char = '0';
 
-    fn default_font(&self) -> Self::Font {
+    fn font(&self) -> iced::Font {
         iced::Font::default()
     }
-    fn default_size(&self) -> Pixels {
+    fn text_size(&self) -> Pixels {
         Pixels(16.0)
+    }
+    fn line_height(&self) -> text::LineHeight {
+        text::LineHeight::default()
     }
     fn fill_paragraph(&mut self, _: &Self::Paragraph, _: Point, _: Color, _: Rectangle) {}
     fn fill_editor(&mut self, _: &Self::Editor, _: Point, _: Color, _: Rectangle) {}

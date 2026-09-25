@@ -255,7 +255,7 @@ where
         renderer: &mut Renderer,
         theme: &Theme,
         style: &renderer::Style,
-        layout: layout::Layout<'_>,
+        layout: layout::Layout,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
@@ -334,8 +334,7 @@ where
         // edge loop, foreground and info passes all need pin positions.
         // Indexed by node index; padded so lookups never go out of bounds.
         let mut node_pins: Vec<Vec<PinLayout<'_, I>>> = layout
-            .children()
-            .zip(&tree.children)
+            .iter(&tree.children)
             .map(|(node_layout, node_tree)| find_pins::<I>(node_tree, node_layout))
             .collect();
         node_pins.resize_with(self.nodes.len(), Vec::new);
@@ -444,7 +443,7 @@ where
         let node_geoms: Vec<Option<NodeGeom>> = (0..self.nodes.len())
             .map(|node_index| {
                 let node = &self.nodes[node_index];
-                let node_layout = layout.children().nth(node_index)?;
+                let node_layout = nth_node_layout(layout, &tree.children, node_index)?;
                 // Gate only: a node without a tree child gets no geometry
                 // (its pins are already absent from `node_pins`).
                 let _node_tree = tree.children.get(node_index)?;
@@ -1056,7 +1055,7 @@ where
             let Some(node_tree) = tree.children.get(node_index) else {
                 continue;
             };
-            let Some(node_layout) = layout.children().nth(node_index) else {
+            let Some(node_layout) = nth_node_layout(layout, &tree.children, node_index) else {
                 continue;
             };
             let Some(geom) = node_geoms[node_index].as_ref() else {
@@ -1677,14 +1676,10 @@ mod tests {
             Size::new(Length::Fixed(8.0), Length::Fixed(8.0))
         }
 
-        fn layout(
-            &mut self,
-            _tree: &mut Tree,
-            _renderer: &NullRenderer,
-            limits: &layout::Limits,
-        ) -> layout::Node {
-            layout::Node::new(limits.resolve(Length::Fixed(8.0), Length::Fixed(8.0), Size::ZERO))
+        fn layout(&mut self, tree: &mut Tree, _renderer: &NullRenderer, limits: &layout::Limits) {
+            tree.size = limits.resolve(Length::Fixed(8.0), Length::Fixed(8.0), Size::ZERO);
         }
+
 
         fn draw(
             &self,
@@ -1692,7 +1687,7 @@ mod tests {
             _renderer: &mut NullRenderer,
             _theme: &Theme,
             _style: &renderer::Style,
-            _layout: layout::Layout<'_>,
+            _layout: layout::Layout,
             _cursor: mouse::Cursor,
             _viewport: &Rectangle,
         ) {
@@ -1767,8 +1762,8 @@ mod tests {
         tree.diff(&mut graph as &mut dyn Widget<(), Theme, NullRenderer>);
 
         let mut renderer = NullRenderer;
-        let layout_node =
-            graph.layout(&mut tree, &renderer, &layout::Limits::new(Size::ZERO, SIZE));
+        graph.layout(&mut tree, &renderer, &layout::Limits::new(Size::ZERO, SIZE));
+        let layout_node = tree.size;
         graph.draw(
             &tree,
             &mut renderer,
@@ -1776,7 +1771,7 @@ mod tests {
             &renderer::Style {
                 text_color: Color::BLACK,
             },
-            layout::Layout::new(&layout_node),
+            layout::Layout::new(layout_node),
             mouse::Cursor::Unavailable,
             &Rectangle::new(Point::ORIGIN, SIZE),
         );

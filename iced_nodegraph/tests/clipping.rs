@@ -38,13 +38,8 @@ impl<Message> Widget<Message, Theme, Recorder> for ViewportRecorder {
     fn size(&self) -> Size<Length> {
         Size::new(Length::Fixed(40.0), Length::Fixed(20.0))
     }
-    fn layout(
-        &mut self,
-        _tree: &mut Tree,
-        _renderer: &Recorder,
-        limits: &layout::Limits,
-    ) -> layout::Node {
-        layout::Node::new(limits.resolve(Length::Fixed(40.0), Length::Fixed(20.0), Size::ZERO))
+    fn layout(&mut self, tree: &mut Tree, _renderer: &Recorder, limits: &layout::Limits) {
+        tree.size = limits.resolve(Length::Fixed(40.0), Length::Fixed(20.0), Size::ZERO);
     }
     fn draw(
         &self,
@@ -52,7 +47,7 @@ impl<Message> Widget<Message, Theme, Recorder> for ViewportRecorder {
         renderer: &mut Recorder,
         _theme: &Theme,
         _style: &renderer::Style,
-        _layout: Layout<'_>,
+        _layout: Layout,
         _cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
@@ -63,7 +58,7 @@ impl<Message> Widget<Message, Theme, Recorder> for ViewportRecorder {
         &mut self,
         _tree: &mut Tree,
         _event: &iced::Event,
-        _layout: Layout<'_>,
+        _layout: Layout,
         _cursor: mouse::Cursor,
         _renderer: &Recorder,
         _shell: &mut iced_wgpu::core::Shell<'_, Message>,
@@ -122,12 +117,13 @@ fn draw_clips_child_viewport_to_graph_bounds() {
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let mut renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
 
     let outer_viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     graph.draw(
@@ -169,12 +165,13 @@ fn draw_clips_node_content_layer_to_graph_bounds() {
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let mut renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
 
     let outer_viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     graph.draw(
@@ -231,12 +228,13 @@ fn run_update_with_cursor(graph_w: f32, graph_h: f32, cursor: mouse::Cursor) -> 
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
 
     let mut messages = common::bus::<()>();
     let mut shell = common::shell(&mut messages);
@@ -261,8 +259,8 @@ impl<Message> Widget<Message, Theme, Recorder> for EmptyLeaf {
     fn size(&self) -> Size<Length> {
         Size::new(Length::Fixed(10.0), Length::Fixed(10.0))
     }
-    fn layout(&mut self, _: &mut Tree, _: &Recorder, limits: &layout::Limits) -> layout::Node {
-        layout::Node::new(limits.resolve(Length::Fixed(10.0), Length::Fixed(10.0), Size::ZERO))
+    fn layout(&mut self, tree: &mut Tree, _: &Recorder, limits: &layout::Limits) {
+        tree.size = limits.resolve(Length::Fixed(10.0), Length::Fixed(10.0), Size::ZERO);
     }
     fn draw(
         &self,
@@ -270,7 +268,7 @@ impl<Message> Widget<Message, Theme, Recorder> for EmptyLeaf {
         _: &mut Recorder,
         _: &Theme,
         _: &renderer::Style,
-        _: Layout<'_>,
+        _: Layout,
         _: mouse::Cursor,
         _: &Rectangle,
     ) {
@@ -333,12 +331,13 @@ fn update_clips_child_viewport_to_graph_bounds() {
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
 
     let outer_viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     let mut shell_messages = common::bus::<()>();
@@ -384,12 +383,13 @@ fn content_clip_at(widget_origin: Vector, node_world: Point) -> Option<Rectangle
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let mut renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::with_offset(widget_origin, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + widget_origin);
     let outer = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     graph.draw(
         &tree,

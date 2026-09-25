@@ -86,8 +86,8 @@ opt-level = 1
 # crate in the graph -- and every consumer patching to the same one -- ends up
 # with a single `iced_core`, which is what keeps `Element` one type.
 [patch.crates-io]
-iced = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }
-iced_widget = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }
-iced_wgpu = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }
-iced_runtime = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }
-iced_test = { git = "https://github.com/iced-rs/iced.git", rev = "f728e14a571e2932bd2bee58d7d78ebd39a8422e" }
+iced = { git = "https://github.com/iced-rs/iced.git", rev = "b07d211134d40338056abff54290489b20dd8b0a" }
+iced_widget = { git = "https://github.com/iced-rs/iced.git", rev = "b07d211134d40338056abff54290489b20dd8b0a" }
+iced_wgpu = { git = "https://github.com/iced-rs/iced.git", rev = "b07d211134d40338056abff54290489b20dd8b0a" }
+iced_runtime = { git = "https://github.com/iced-rs/iced.git", rev = "b07d211134d40338056abff54290489b20dd8b0a" }
+iced_test = { git = "https://github.com/iced-rs/iced.git", rev = "b07d211134d40338056abff54290489b20dd8b0a" }

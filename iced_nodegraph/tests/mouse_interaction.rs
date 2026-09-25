@@ -51,12 +51,12 @@ impl<Message> Widget<Message, Theme, Recorder> for InteractionProbe {
             Length::Fixed(PROBE_SIZE.height),
         )
     }
-    fn layout(&mut self, _: &mut Tree, _: &Recorder, limits: &layout::Limits) -> layout::Node {
-        layout::Node::new(limits.resolve(
+    fn layout(&mut self, tree: &mut Tree, _: &Recorder, limits: &layout::Limits) {
+        tree.size = limits.resolve(
             Length::Fixed(PROBE_SIZE.width),
             Length::Fixed(PROBE_SIZE.height),
             Size::ZERO,
-        ))
+        );
     }
     fn draw(
         &self,
@@ -64,7 +64,7 @@ impl<Message> Widget<Message, Theme, Recorder> for InteractionProbe {
         _: &mut Recorder,
         _: &Theme,
         _: &renderer::Style,
-        _: Layout<'_>,
+        _: Layout,
         _: mouse::Cursor,
         _: &Rectangle,
     ) {
@@ -72,7 +72,7 @@ impl<Message> Widget<Message, Theme, Recorder> for InteractionProbe {
     fn mouse_interaction(
         &self,
         _: &Tree,
-        layout: Layout<'_>,
+        layout: Layout,
         cursor: mouse::Cursor,
         _: &Rectangle,
         _: &Recorder,
@@ -107,7 +107,7 @@ fn graph_with_probe(
     camera_zoom: f32,
     cursor_seen: Rc<Cell<Option<Point>>>,
     renderer: &Recorder,
-) -> (Graph, Tree, layout::Node) {
+) -> (Graph, Tree, Size) {
     let mut graph: Graph = NodeGraph::default()
         .width(Length::Fixed(GRAPH_SIZE.width))
         .height(Length::Fixed(GRAPH_SIZE.height))
@@ -119,16 +119,17 @@ fn graph_with_probe(
     ));
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         renderer,
         &layout::Limits::new(Size::ZERO, VIEWPORT),
     );
+    let layout_node = tree.size;
 
     // One update syncs `camera()` into the widget camera (the host value differs
     // from the unset last-synced value); the event itself is a no-op, and the
     // cursor is parked off-widget so no gesture starts.
-    let layout = Layout::with_offset(origin, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
     drive(
         &mut graph,
         &mut tree,
@@ -148,7 +149,7 @@ fn graph_with_probe(
 fn drive(
     graph: &mut Graph,
     tree: &mut Tree,
-    layout: Layout<'_>,
+    layout: Layout,
     event: &iced::Event,
     cursor: mouse::Cursor,
     renderer: &Recorder,
@@ -190,7 +191,7 @@ fn child_under_cursor_sets_the_cursor() {
     let renderer = Recorder::detached();
     let (graph, tree, layout_node) =
         graph_with_probe(origin, world, cam_pos, zoom, cursor_seen.clone(), &renderer);
-    let layout = Layout::with_offset(origin, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
 
     // Centre of the probe, in world coordinates, mapped to its screen pixel.
     let inside_world = Point::new(
@@ -233,7 +234,7 @@ fn empty_canvas_claims_nothing() {
     let renderer = Recorder::detached();
     let (graph, tree, layout_node) =
         graph_with_probe(origin, world, cam_pos, zoom, cursor_seen.clone(), &renderer);
-    let layout = Layout::with_offset(origin, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
 
     // Inside the graph, far from the only node.
     let screen = to_screen(origin, Point::new(300.0, 300.0), cam_pos, zoom);
@@ -268,7 +269,7 @@ fn cursor_outside_the_graph_claims_nothing() {
         Rc::new(Cell::new(None)),
         &renderer,
     );
-    let layout = Layout::with_offset(origin, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
 
     // Just left of the widget origin: inside the window, outside the graph.
     let screen = Point::new(origin.x - 5.0, origin.y + 10.0);
@@ -299,7 +300,7 @@ fn pan_drag_claims_the_grabbing_cursor() {
         Rc::new(Cell::new(None)),
         &renderer,
     );
-    let layout = Layout::with_offset(origin, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
 
     // Press the default pan button (right) over empty canvas.
     let press = Point::new(origin.x + 300.0, origin.y + 300.0);
@@ -347,16 +348,17 @@ fn a_text_input_in_a_node_asks_for_the_text_cursor() {
     graph = graph.push_node(node(
         0usize,
         world,
-        Element::from(iced_widget::text_input::<(), Theme, Recorder>("", "hello").on_input(|_| ())),
+        Element::from(iced_widget::text_input::<(), Theme>("", "hello").on_input(|_| ())),
     ));
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, VIEWPORT),
     );
-    let layout = Layout::with_offset(origin, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
     drive(
         &mut graph,
         &mut tree,
@@ -433,7 +435,7 @@ fn graph_with_cable(
     wired: bool,
     camera_pos: Point,
     camera_zoom: f32,
-) -> (Graph, Tree, layout::Node) {
+) -> (Graph, Tree, Size) {
     let mut graph: Graph = NodeGraph::default()
         .width(Length::Fixed(GRAPH_SIZE.width))
         .height(Length::Fixed(GRAPH_SIZE.height))
@@ -459,12 +461,13 @@ fn graph_with_cable(
     graph = graph.push_edge(edge((), PinRef::new(0, 0), PinRef::new(1, 0)).route([CABLE_ANCHOR]));
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         renderer,
         &layout::Limits::new(Size::ZERO, VIEWPORT),
     );
-    let layout = Layout::with_offset(Vector::ZERO, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + Vector::ZERO);
     drive(
         &mut graph,
         &mut tree,
@@ -492,7 +495,7 @@ fn an_anchors_grabbable_parts_offer_a_grab() {
         let (graph, tree, layout_node) = graph_with_cable(&renderer, wired, Point::ORIGIN, 1.0);
         graph.mouse_interaction(
             &tree,
-            Layout::with_offset(Vector::ZERO, &layout_node),
+            Layout::new(layout_node).move_to(Point::ORIGIN + Vector::ZERO),
             mouse::Cursor::Available(screen),
             &Rectangle::new(Point::ORIGIN, VIEWPORT),
             &renderer,
@@ -535,7 +538,7 @@ fn the_grabbable_parts_offer_a_grab_at_any_zoom() {
             let (graph, tree, layout_node) = graph_with_cable(&renderer, true, Point::ORIGIN, zoom);
             graph.mouse_interaction(
                 &tree,
-                Layout::with_offset(Vector::ZERO, &layout_node),
+                Layout::new(layout_node).move_to(Point::ORIGIN + Vector::ZERO),
                 mouse::Cursor::Available(to_screen(Vector::ZERO, world, Point::ORIGIN, zoom)),
                 &Rectangle::new(Point::ORIGIN, VIEWPORT),
                 &renderer,
@@ -564,7 +567,7 @@ fn the_grabbable_parts_offer_a_grab_at_any_zoom() {
 fn hovering_an_anchor_asks_for_a_frame() {
     let renderer = Recorder::detached();
     let (mut graph, mut tree, layout_node) = graph_with_cable(&renderer, true, Point::ORIGIN, 1.0);
-    let layout = Layout::with_offset(Vector::ZERO, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + Vector::ZERO);
 
     let move_to = |graph: &mut Graph, tree: &mut Tree, to: Point| {
         drive(

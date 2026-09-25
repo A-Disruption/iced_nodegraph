@@ -143,12 +143,13 @@ fn render() -> Option<Vec<[u8; 4]>> {
     ));
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Mono, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(W as f32, H as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
     // One update syncs the controlled `camera()` into the widget camera.

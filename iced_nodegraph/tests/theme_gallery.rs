@@ -99,12 +99,13 @@ fn render_theme(theme: &Theme) -> Option<Vec<[u8; 4]>> {
     graph = graph.push_edge(edge((), PinRef::new(1, 10_usize), PinRef::new(2, 0_usize)));
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(CW as f32, CH as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(CW as f32, CH as f32));
 
     let mut msgs = common::bus::<()>();

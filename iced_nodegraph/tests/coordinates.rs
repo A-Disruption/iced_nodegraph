@@ -43,8 +43,8 @@ impl<Message> Widget<Message, Theme, Recorder> for ContentProbe {
     fn size(&self) -> Size<Length> {
         Size::new(Length::Fixed(40.0), Length::Fixed(20.0))
     }
-    fn layout(&mut self, _: &mut Tree, _: &Recorder, limits: &layout::Limits) -> layout::Node {
-        layout::Node::new(limits.resolve(Length::Fixed(40.0), Length::Fixed(20.0), Size::ZERO))
+    fn layout(&mut self, tree: &mut Tree, _: &Recorder, limits: &layout::Limits) {
+        tree.size = limits.resolve(Length::Fixed(40.0), Length::Fixed(20.0), Size::ZERO);
     }
     fn draw(
         &self,
@@ -52,7 +52,7 @@ impl<Message> Widget<Message, Theme, Recorder> for ContentProbe {
         renderer: &mut Recorder,
         _: &Theme,
         _: &renderer::Style,
-        layout: Layout<'_>,
+        layout: Layout,
         _: mouse::Cursor,
         _: &Rectangle,
     ) {
@@ -97,13 +97,14 @@ fn draw_at_origin(
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
 
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
+    let layout_node = tree.size;
     // Simulate the graph sitting at a non-zero origin (e.g. below a toolbar).
-    let layout = Layout::with_offset(widget_origin, &layout_node);
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + widget_origin);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     // One update syncs `camera()` into the widget camera (the host value differs
@@ -192,12 +193,13 @@ fn click_select(
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let renderer = Recorder::new(out);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::with_offset(widget_origin, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + widget_origin);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     let mut msgs = common::bus::<()>();
@@ -360,12 +362,13 @@ fn selection_box_primitives(
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::with_offset(widget_origin, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + widget_origin);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     let mut msgs = common::bus::<()>();
     let mut shell = common::shell(&mut msgs);
@@ -620,12 +623,13 @@ fn recipe_hash_is_stable_across_120_frames() {
     }
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &Recorder::new(Rc::new(RefCell::new(Recorded::default()))),
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::with_offset(Vector::ZERO, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + Vector::ZERO);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     let mut reference: Option<Vec<u32>> = None;
@@ -722,12 +726,13 @@ fn hosted_content_sandwiched_between_sdf_layers() {
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::with_offset(Vector::ZERO, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + Vector::ZERO);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     let mut msgs = common::bus::<()>();
@@ -812,12 +817,13 @@ fn a_frame_draws_behind_every_plain_node() {
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::with_offset(Vector::ZERO, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + Vector::ZERO);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     graph.draw(
         &tree,
@@ -927,12 +933,13 @@ fn run_events_at<Msg: 'static>(
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<Msg, Theme, Recorder>);
     let renderer = Recorder::new(Rc::new(RefCell::new(Recorded::default())));
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::with_offset(widget_origin, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + widget_origin);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     let mut msgs = common::bus::<Msg>();
@@ -1291,12 +1298,13 @@ fn interaction_at(
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
     let renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::with_offset(widget_origin, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + widget_origin);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     // One update syncs `camera()` into the widget camera and its viewport origin.
@@ -1471,12 +1479,13 @@ fn focus_operation_commits_once_per_request() {
         ));
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(Point, f32), Theme, Recorder>);
     let renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     let no_op_event = iced::Event::Mouse(mouse::Event::CursorMoved {
         position: Point::ORIGIN,
@@ -1486,7 +1495,7 @@ fn focus_operation_commits_once_per_request() {
     let mut msgs: Vec<(Point, f32)> = Vec::new();
 
     let mut request = focus_operation(Id::new("g"), FocusTarget::<Indexed>::All, options.clone());
-    graph.operate(&mut tree, layout, &renderer, &mut request);
+    graph.operate(&mut tree, layout, &layout.bounds(), &renderer, &mut request);
 
     let send = |graph: &mut Graph<(Point, f32)>, tree: &mut Tree| -> Vec<(Point, f32)> {
         let mut bus = common::bus::<(Point, f32)>();
@@ -1515,7 +1524,7 @@ fn focus_operation_commits_once_per_request() {
     );
 
     let mut request = focus_operation(Id::new("g"), FocusTarget::<Indexed>::All, options);
-    graph.operate(&mut tree, layout, &renderer, &mut request);
+    graph.operate(&mut tree, layout, &layout.bounds(), &renderer, &mut request);
     msgs.extend(send(&mut graph, &mut tree));
     assert_eq!(
         msgs.len(),
@@ -1552,15 +1561,16 @@ fn run_events_collecting_redraw<Msg: 'static>(
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<Msg, Theme, Recorder>);
     let renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     let mut request = focus_operation(Id::new("g"), target, options);
-    graph.operate(&mut tree, layout, &renderer, &mut request);
+    graph.operate(&mut tree, layout, &layout.bounds(), &renderer, &mut request);
 
     let mut msgs = common::bus::<Msg>();
     let mut requests = Vec::new();
@@ -1658,15 +1668,16 @@ fn tween_converges_under_simulated_iced_redraw_loop() {
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(Point, f32), Theme, Recorder>);
     let renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     let mut request = focus_operation(Id::new("g"), FocusTarget::<Indexed>::All, options);
-    graph.operate(&mut tree, layout, &renderer, &mut request);
+    graph.operate(&mut tree, layout, &layout.bounds(), &renderer, &mut request);
 
     let mut msgs = common::bus::<(Point, f32)>();
     let mut frame_at = iced::time::Instant::now();
@@ -1817,16 +1828,17 @@ fn committed_fit(
 ) -> Option<(Point, f32)> {
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(Point, f32), Theme, Recorder>);
     let renderer = Recorder::detached();
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
 
     let mut request = focus_operation(Id::new("g"), target, jump());
-    graph.operate(&mut tree, layout, &renderer, &mut request);
+    graph.operate(&mut tree, layout, &layout.bounds(), &renderer, &mut request);
 
     let mut msgs = common::bus::<(Point, f32)>();
     let mut shell = common::shell(&mut msgs);
@@ -1989,12 +2001,13 @@ fn graph_info_is_delivered_one_frame_behind() {
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<GraphInfo, Theme, Recorder>);
     let mut renderer = Recorder::new(Rc::new(RefCell::new(Recorded::default())));
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &renderer,
         &layout::Limits::new(Size::ZERO, Size::new(1024.0, 768.0)),
     );
-    let layout = Layout::with_offset(Vector::ZERO, &layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node).move_to(Point::ORIGIN + Vector::ZERO);
     let viewport = Rectangle::new(Point::ORIGIN, Size::new(1024.0, 768.0));
     let redraw = || {
         iced::Event::Window(iced::window::Event::RedrawRequested(

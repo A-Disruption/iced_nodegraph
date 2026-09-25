@@ -62,12 +62,13 @@ fn render_one_node() -> Option<Vec<[u8; 4]>> {
     ));
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(W as f32, H as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
     // One update syncs the controlled `camera()` into the widget camera.
@@ -224,12 +225,13 @@ fn zoomout_grid_missing_nodes_at(scale: f32, frames: u32, cam: Point, zoom: f32)
         }
 
         let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-        let layout_node = graph.layout(
+        graph.layout(
             &mut tree,
             &*renderer,
             &layout::Limits::new(Size::ZERO, Size::new(GW as f32, GH as f32)),
         );
-        let layout = Layout::new(&layout_node);
+        let layout_node = tree.size;
+        let layout = Layout::new(layout_node);
 
         let mut msgs = common::bus::<()>();
         let mut shell = common::shell(&mut msgs);
@@ -392,12 +394,13 @@ fn offscreen_node_does_not_desync_later_nodes() {
     }
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(GW as f32, GH as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(GW as f32, GH as f32));
 
     let mut msgs = common::bus::<()>();
@@ -529,12 +532,13 @@ fn render_node_selection(selected: bool) -> Option<Vec<[u8; 4]>> {
     );
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(W as f32, H as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
     let mut msgs = common::bus::<()>();
@@ -606,12 +610,13 @@ fn render_pin_shape(shape: iced_nodegraph::PinShape) -> Option<Vec<[u8; 4]>> {
     );
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(W as f32, H as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
     let mut msgs = common::bus::<()>();
@@ -758,12 +763,13 @@ fn render_routed_edge(scene: RouteScene) -> Option<Vec<[u8; 4]>> {
     }
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(W as f32, H as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
     let mut msgs = common::bus::<()>();
@@ -897,12 +903,13 @@ fn render_route_drag(route: &[usize], drag: bool) -> Option<Vec<[u8; 4]>> {
     );
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(W as f32, H as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
 
     let mut msgs = common::bus::<()>();
@@ -1059,12 +1066,13 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
 
     let mut graph = scene(&[ANCHOR]);
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(W as f32, H as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(W as f32, H as f32));
     let mut msgs = common::bus::<()>();
     let mut shell = common::shell(&mut msgs);

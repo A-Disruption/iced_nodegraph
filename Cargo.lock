@@ -669,8 +669,7 @@ dependencies = [
 [[package]]
 name = "cosmic-text"
 version = "0.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be17b688510d934ce13f48a2beba700e11583e281e0fda99c22bb256a14eda73"
+source = "git+https://github.com/hecrj/cosmic-text.git?rev=1cdc3e0fcda67e38946db57df777181e4569d7c0#1cdc3e0fcda67e38946db57df777181e4569d7c0"
 dependencies = [
  "bitflags 2.13.1",
  "fontdb",
@@ -790,7 +789,7 @@ dependencies = [
 [[package]]
 name = "cryoglyph"
 version = "0.1.0"
-source = "git+https://github.com/iced-rs/cryoglyph.git?rev=f4e7e4eb84dc1d2f335a98c67d8694640d53a433#f4e7e4eb84dc1d2f335a98c67d8694640d53a433"
+source = "git+https://github.com/iced-rs/cryoglyph.git?rev=b4576782d7c22ecef973d32cf5b18881ad14fe89#b4576782d7c22ecef973d32cf5b18881ad14fe89"
 dependencies = [
  "cosmic-text 0.19.0",
  "etagere",
@@ -1584,7 +1583,7 @@ checksum = "dfa686283ad6dd069f105e5ab091b04c62850d3e4cf5d67debad1933f55023df"
 [[package]]
 name = "iced"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "iced_core 0.15.0-dev",
  "iced_debug 0.15.0-dev",
@@ -1617,7 +1616,7 @@ dependencies = [
 [[package]]
 name = "iced_core"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "bitflags 2.13.1",
  "bytes",
@@ -1647,7 +1646,7 @@ dependencies = [
 [[package]]
 name = "iced_debug"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "iced_core 0.15.0-dev",
  "iced_futures 0.15.0-dev",
@@ -1671,7 +1670,7 @@ dependencies = [
 [[package]]
 name = "iced_futures"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "futures",
  "iced_core 0.15.0-dev",
@@ -1703,7 +1702,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "bitflags 2.13.1",
  "bytemuck",
@@ -1769,7 +1768,7 @@ dependencies = [
 [[package]]
 name = "iced_program"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "iced_graphics 0.15.0-dev",
  "iced_runtime 0.15.0-dev",
@@ -1790,7 +1789,7 @@ dependencies = [
 [[package]]
 name = "iced_renderer"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "iced_graphics 0.15.0-dev",
  "iced_tiny_skia",
@@ -1815,7 +1814,7 @@ dependencies = [
 [[package]]
 name = "iced_runtime"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "bytes",
  "iced_core 0.15.0-dev",
@@ -1826,7 +1825,7 @@ dependencies = [
 [[package]]
 name = "iced_selector"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "iced_core 0.15.0-dev",
 ]
@@ -1834,7 +1833,7 @@ dependencies = [
 [[package]]
 name = "iced_test"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "iced_futures 0.15.0-dev",
  "iced_program",
@@ -1850,7 +1849,7 @@ dependencies = [
 [[package]]
 name = "iced_tiny_skia"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "bytemuck",
  "cosmic-text 0.19.0",
@@ -1886,11 +1885,11 @@ dependencies = [
 [[package]]
 name = "iced_wgpu"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "bitflags 2.13.1",
  "bytemuck",
- "cryoglyph 0.1.0 (git+https://github.com/iced-rs/cryoglyph.git?rev=f4e7e4eb84dc1d2f335a98c67d8694640d53a433)",
+ "cryoglyph 0.1.0 (git+https://github.com/iced-rs/cryoglyph.git?rev=b4576782d7c22ecef973d32cf5b18881ad14fe89)",
  "futures",
  "iced_debug 0.15.0-dev",
  "iced_graphics 0.15.0-dev",
@@ -1918,7 +1917,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "iced_renderer 0.15.0-dev",
  "iced_runtime 0.15.0-dev",
@@ -1932,7 +1931,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.15.0-dev"
-source = "git+https://github.com/iced-rs/iced.git?rev=f728e14a571e2932bd2bee58d7d78ebd39a8422e#f728e14a571e2932bd2bee58d7d78ebd39a8422e"
+source = "git+https://github.com/iced-rs/iced.git?rev=b07d211134d40338056abff54290489b20dd8b0a#b07d211134d40338056abff54290489b20dd8b0a"
 dependencies = [
  "arboard",
  "iced_debug 0.15.0-dev",

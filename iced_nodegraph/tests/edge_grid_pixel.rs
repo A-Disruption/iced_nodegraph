@@ -100,12 +100,13 @@ fn render_edge_grid() -> Option<Vec<[u8; 4]>> {
     }
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(GW as f32, GH as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(GW as f32, GH as f32));
 
     let mut msgs = common::bus::<()>();
@@ -319,12 +320,13 @@ fn render_minimal_edges() -> Option<Vec<[u8; 4]>> {
     }
 
     let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
-    let layout_node = graph.layout(
+    graph.layout(
         &mut tree,
         &*renderer,
         &layout::Limits::new(Size::ZERO, Size::new(GW as f32, GH as f32)),
     );
-    let layout = Layout::new(&layout_node);
+    let layout_node = tree.size;
+    let layout = Layout::new(layout_node);
     let viewport_rect = Rectangle::new(Point::ORIGIN, Size::new(GW as f32, GH as f32));
 
     let mut msgs = common::bus::<()>();

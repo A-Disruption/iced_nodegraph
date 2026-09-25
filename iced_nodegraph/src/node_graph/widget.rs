@@ -126,28 +126,19 @@ where
         self.size
     }
 
-    fn layout(
-        &mut self,
-        tree: &mut Tree,
-        renderer: &Renderer,
-        limits: &layout::Limits,
-    ) -> layout::Node {
+    fn layout(&mut self, tree: &mut Tree, renderer: &Renderer, limits: &layout::Limits) {
         let limits = limits.width(self.size.width).height(self.size.height);
         let size = limits.resolve(self.size.width, self.size.height, Size::ZERO);
         // Use loose limits for nodes so they can shrink-to-fit their content
         // This prevents Length::Fill children from expanding to full graph size
         let node_limits = layout::Limits::new(Size::ZERO, Size::INFINITE);
-        let nodes = self
-            .elements_iter_mut()
-            .zip(&mut tree.children)
-            .map(|((position, element), node_tree)| {
-                element
-                    .as_widget_mut()
-                    .layout(node_tree, renderer, &node_limits)
-                    .move_to(position)
-            })
-            .collect();
-        layout::Node::with_children(size, nodes)
+        for ((position, element), node_tree) in self.elements_iter_mut().zip(&mut tree.children) {
+            element
+                .as_widget_mut()
+                .layout(node_tree, renderer, &node_limits);
+            node_tree.translation = Vector::new(position.x, position.y);
+        }
+        tree.size = size;
     }
 
     fn draw(
@@ -156,7 +147,7 @@ where
         renderer: &mut Renderer,
         theme: &Theme,
         style: &renderer::Style,
-        layout: layout::Layout<'_>,
+        layout: layout::Layout,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
@@ -175,7 +166,8 @@ where
     fn operate(
         &mut self,
         tree: &mut Tree,
-        layout: Layout<'_>,
+        layout: Layout,
+        viewport: &Rectangle,
         renderer: &Renderer,
         operation: &mut dyn widget::Operation,
     ) {
@@ -187,20 +179,24 @@ where
         operation.custom(self.id.as_ref(), layout.bounds(), &mut slot);
         if let Some(request) = slot {
             let state = tree.state.downcast_mut::<NodeGraphState>();
-            state.pending_focus =
-                update::resolve_focus_target(self, layout, state, &request.target)
-                    .map(|world_aabb| (world_aabb, request.options));
+            state.pending_focus = update::resolve_focus_target(
+                self,
+                layout,
+                &tree.children,
+                state,
+                &request.target,
+            )
+            .map(|world_aabb| (world_aabb, request.options));
         }
 
         operation.traverse(&mut |operation| {
-            for (((_, element), node_tree), node_layout) in self
+            for ((_, element), (node_layout, node_tree)) in self
                 .elements_iter_mut()
-                .zip(&mut tree.children)
-                .zip(layout.children())
+                .zip(layout.iter_mut(&mut tree.children))
             {
                 element
                     .as_widget_mut()
-                    .operate(node_tree, node_layout, renderer, operation);
+                    .operate(node_tree, node_layout, viewport, renderer, operation);
             }
         });
     }
@@ -208,11 +204,12 @@ where
     fn overlay<'b>(
         &'b mut self,
         tree: &'b mut Tree,
-        layout: Layout<'b>,
+        layout: Layout,
         renderer: &Renderer,
         viewport: &Rectangle,
         _translation: Vector,
-    ) -> Option<overlay::Element<'b, Message, Theme, Renderer>> {
+        window: Size,
+    ) -> Vec<overlay::Element<'b, Message, Theme, Renderer>> {
         // Iced collects pop-out widgets (combo box menus, tooltips, vanilla
         // `menu`) only through `Widget::overlay`. Without forwarding it to the
         // node elements, their underlying widgets draw fine but the pop-out
@@ -220,44 +217,38 @@ where
         let state = tree.state.downcast_ref::<NodeGraphState>();
         let camera = state.camera_for(layout);
 
-        // Collect each node's overlay (most yield None). Child layouts are in
+        // Collect each node's overlays (most yield none). Child layouts are in
         // the widget's layout-absolute space; the translation carries their
-        // anchors into zoomed-screen space, where `CameraOverlay` lays them
-        // out and scales them (see its docs for why that space).
+        // anchors into zoomed-screen space, and the window they are handed is
+        // measured in it too, so they lay themselves out there. `CameraOverlay`
+        // then only has to scale them (see its docs for why that space).
         let translation = camera.overlay_translation();
-        let children: Vec<overlay::Element<'b, Message, Theme, Renderer>> = self
-            .nodes
+        let zoom = camera.zoom();
+        let window = Size::new(window.width / zoom, window.height / zoom);
+
+        self.nodes
             .iter_mut()
             .map(|node| &mut node.element)
-            .zip(&mut tree.children)
-            .zip(layout.children())
-            .filter_map(|((element, node_tree), node_layout)| {
+            .zip(layout.iter_mut(&mut tree.children))
+            .flat_map(|(element, (node_layout, node_tree))| {
                 element.as_widget_mut().overlay(
                     node_tree,
                     node_layout,
                     renderer,
                     viewport,
                     translation,
+                    window,
                 )
             })
-            .collect();
-
-        if children.is_empty() {
-            return None;
-        }
-
-        let content = overlay::Group::with_children(children).overlay();
-        Some(overlay::Element::new(Box::new(CameraOverlay {
-            content,
-            zoom: camera.zoom(),
-        })))
+            .map(|content| overlay::Element::new(Box::new(CameraOverlay { content, zoom })))
+            .collect()
     }
 
     fn update(
         &mut self,
         tree: &mut Tree,
         event: &Event,
-        layout: Layout<'_>,
+        layout: Layout,
         screen_cursor: mouse::Cursor,
         renderer: &Renderer,
         shell: &mut Shell<'_, Message>,
@@ -286,7 +277,7 @@ where
     fn mouse_interaction(
         &self,
         tree: &Tree,
-        layout: Layout<'_>,
+        layout: Layout,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
         renderer: &Renderer,
@@ -357,7 +348,7 @@ where
                     let Some(child_tree) = tree.children.get(node_index) else {
                         continue;
                     };
-                    let Some(node_layout) = layout.children().nth(node_index) else {
+                    let Some(node_layout) = nth_node_layout(layout, &tree.children, node_index) else {
                         continue;
                     };
                     if !node_layout.bounds().contains(position) {
@@ -434,7 +425,18 @@ pub(super) type PinLayout<'a, I> = (
 /// pin's own `NodePinState<PinId, Payload>`. A pin over other types is a
 /// debug-build assertion and is skipped in release builds, where it would
 /// otherwise be indistinguishable from a node without pins.
-fn find_pins<'a, I: Ids>(tree: &'a Tree, layout: Layout<'a>) -> Vec<PinLayout<'a, I>> {
+/// Returns the [`Layout`] of the node at `index`, straight from its tree.
+///
+/// Built from the node's tree rather than by walking [`Layout::iter`] to it,
+/// which would make every lookup linear in the number of nodes before it.
+fn nth_node_layout(layout: Layout, nodes: &[Tree], index: usize) -> Option<Layout> {
+    nodes
+        .get(index)
+        .map(|node| Layout::new(node.size).move_to(layout.position() + node.translation))
+}
+
+fn find_pins<'a, I: Ids>(tree: &'a Tree, layout: Layout) -> Vec<PinLayout<'a, I>> {
+
     let mut flat = Vec::new();
     let mut pin_index = 0;
     inner_find_pins::<I>(&mut flat, &mut pin_index, layout, tree);
@@ -444,10 +446,23 @@ fn find_pins<'a, I: Ids>(tree: &'a Tree, layout: Layout<'a>) -> Vec<PinLayout<'a
 fn inner_find_pins<'a, I: Ids>(
     flat: &mut Vec<PinLayout<'a, I>>,
     pin_index: &mut usize,
-    node_layout: Layout<'a>,
+    node_layout: Layout,
     pin_tree: &'a Tree,
 ) {
-    if pin_tree.tag == tree::Tag::of::<PinSlot>() {
+    let pin_tag = tree::Tag::of::<PinSlot>();
+
+    // A wrapper that reports its content's tag and state as its own - iced's
+    // `container` still does, from when it shared its content's tree - now
+    // also keeps that content in a child tree of its own. Wrapping a pin, it
+    // carries a copy of the pin's state that the pin never updates, one level
+    // above the pin's real tree. Only the innermost tree with the tag is the
+    // pin; counting the copy would draw a second, stale pin at its origin.
+    let is_wrapper = pin_tree
+        .children
+        .first()
+        .is_some_and(|child| child.tag == pin_tag);
+
+    if pin_tree.tag == pin_tag && !is_wrapper {
         let slot = pin_tree.state.downcast_ref::<PinSlot>();
         match slot.get::<I::PinId, I::Payload>() {
             Some(pin_state) => {

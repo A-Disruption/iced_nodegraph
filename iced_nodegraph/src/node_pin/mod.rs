@@ -58,7 +58,7 @@ use iced_wgpu::core::{
     Layout, Shell, Widget, layout, mouse, renderer,
     widget::{Tree, tree},
 };
-use iced_widget::core::{Element, Event, Length, Point, Rectangle, Size};
+use iced_widget::core::{Element, Event, Length, Point, Rectangle, Size, Vector};
 
 use crate::ids::{Id, Ids};
 
@@ -382,21 +382,15 @@ where
         self.content.as_widget().size()
     }
 
-    fn layout(
-        &mut self,
-        tree: &mut Tree,
-        renderer: &Renderer,
-        limits: &layout::Limits,
-    ) -> layout::Node {
+    fn layout(&mut self, tree: &mut Tree, renderer: &Renderer, limits: &layout::Limits) {
         if let Some(content_tree) = tree.children.first_mut() {
-            let content_layout =
-                self.content
-                    .as_widget_mut()
-                    .layout(content_tree, renderer, limits);
-            let size = content_layout.size();
-            layout::Node::with_children(size, vec![content_layout])
+            self.content
+                .as_widget_mut()
+                .layout(content_tree, renderer, limits);
+            content_tree.translation = Vector::ZERO;
+            tree.size = content_tree.size;
         } else {
-            layout::Node::new(DEFAULT_PIN_SIZE)
+            tree.size = DEFAULT_PIN_SIZE;
         }
     }
 
@@ -404,7 +398,7 @@ where
         &mut self,
         tree: &mut Tree,
         event: &Event,
-        layout: Layout<'_>,
+        layout: Layout,
         cursor: mouse::Cursor,
         renderer: &Renderer,
         shell: &mut Shell<'_, Message>,
@@ -419,7 +413,7 @@ where
             state.interactions_disabled = self.interactions_disabled;
             state.user_info = self.user_info.clone();
         }
-        if let Some((child_layout, child_tree)) = layout.children().zip(&mut tree.children).next() {
+        if let Some((child_layout, child_tree)) = layout.iter_mut(&mut tree.children).next() {
             self.content.as_widget_mut().update(
                 child_tree,
                 event,
@@ -438,11 +432,11 @@ where
         renderer: &mut Renderer,
         theme: &Theme,
         style: &renderer::Style,
-        layout: Layout<'_>,
+        layout: Layout,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
-        if let Some((child_layout, child_tree)) = layout.children().zip(&tree.children).next() {
+        if let Some((child_layout, child_tree)) = layout.iter(&tree.children).next() {
             self.content.as_widget().draw(
                 child_tree,
                 renderer,
@@ -458,14 +452,13 @@ where
     fn mouse_interaction(
         &self,
         tree: &Tree,
-        layout: Layout<'_>,
+        layout: Layout,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
         renderer: &Renderer,
     ) -> mouse::Interaction {
-        if let Some((content_tree, content_layout)) =
-            tree.children.first().zip(layout.children().next())
-        {
+        if let Some((content_layout, content_tree)) = layout.iter(&tree.children).next() {
+
             self.content.as_widget().mouse_interaction(
                 content_tree,
                 content_layout,
