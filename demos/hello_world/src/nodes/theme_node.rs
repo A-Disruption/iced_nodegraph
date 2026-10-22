@@ -13,6 +13,7 @@
 //! changes live.
 
 use demo_common::NodeContentStyle;
+use iced::Widget as _;
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Length};
 use iced_nodegraph::pin;
@@ -41,7 +42,7 @@ where
     ]
     .spacing(6)
     .align_y(Alignment::Center)
-    .into()
+    .boxed()
 }
 
 /// Creates a Theme node exposing the [`iced::theme::palette::Seed`] as outputs.
@@ -73,7 +74,7 @@ where
         container(content).padding([8, 10])
     ]
     .width(160.0)
-    .into()
+    .boxed()
 }
 
 /// Creates a Theme Extended node exposing the
@@ -119,5 +120,5 @@ where
         container(content).padding([8, 10])
     ]
     .width(170.0)
-    .into()
+    .boxed()
 }

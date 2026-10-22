@@ -5,6 +5,7 @@ mod content;
 
 use content::simple_node;
 use demo_common::{Demo, NodeContentStyle};
+use iced::Widget;
 use iced::{
     Color, Element, Length, Point, Theme, Vector,
     alignment::Horizontal,
@@ -547,20 +548,20 @@ impl demo_common::Demo for App {
                 .iter()
                 .rev()
                 .take(10)
-                .map(|msg| text(msg).size(12).into())
+                .map(|msg| text(msg).size(12).boxed())
                 .collect();
             scrollable(column(items).spacing(2).padding(4))
                 .height(Length::Fixed(100.0))
-                .into()
+                .boxed()
         };
 
         let status_bar = container(feedback_content)
             .width(Length::Fill)
             .height(Length::Fixed(if self.show_rules { 180.0 } else { 100.0 }));
 
-        column![toolbar, Element::from(ng), status_bar]
+        column![toolbar, Element::from(ng.boxed()), status_bar]
             .height(Length::Fill)
-            .into()
+            .boxed()
     }
 }
 
@@ -587,7 +588,7 @@ impl App {
         ]
         .spacing(4)
         .padding(8);
-        scrollable(rules).height(Length::Fixed(180.0)).into()
+        scrollable(rules).height(Length::Fixed(180.0)).boxed()
     }
 
     fn number_generator_node<'a>(&self, theme: &Theme) -> Element<'a, Message> {
@@ -614,7 +615,7 @@ impl App {
             .spacing(4),
         ))
         .width(160.0)
-        .into()
+        .boxed()
     }
 
     fn math_operations_node<'a>(&self, theme: &Theme) -> Element<'a, Message> {
@@ -648,7 +649,7 @@ impl App {
             .spacing(4),
         ))
         .width(160.0)
-        .into()
+        .boxed()
     }
 
     fn type_converter_node<'a>(&self, theme: &Theme) -> Element<'a, Message> {
@@ -696,7 +697,7 @@ impl App {
             .spacing(4),
         ))
         .width(160.0)
-        .into()
+        .boxed()
     }
 
     fn display_node<'a>(&self, theme: &Theme) -> Element<'a, Message> {
@@ -723,7 +724,7 @@ impl App {
             .spacing(4),
         ))
         .width(160.0)
-        .into()
+        .boxed()
     }
 
     fn bidirectional_hub_node<'a>(&self, theme: &Theme) -> Element<'a, Message> {
@@ -764,19 +765,17 @@ impl App {
             .spacing(4),
         ))
         .width(160.0)
-        .into()
+        .boxed()
     }
 }
 
 /// Wraps a Right-side pin in a right-aligned container so the pin dot
 /// appears at the right edge of the node.
-fn right_pin<'a, Message: Clone + 'a>(
-    pin: impl Into<Element<'a, Message>>,
-) -> Element<'a, Message> {
+fn right_pin<'a, Message: Clone + 'a>(pin: impl Widget<Message> + 'a) -> Element<'a, Message> {
     container(pin)
         .width(Length::Fill)
         .align_x(Horizontal::Right)
-        .into()
+        .boxed()
 }
 
 pub fn main() -> iced::Result {

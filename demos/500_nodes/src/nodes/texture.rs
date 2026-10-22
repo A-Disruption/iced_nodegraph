@@ -1,3 +1,4 @@
+use iced::Widget as _;
 use iced::{
     Length, Theme,
     alignment::Horizontal,
@@ -36,7 +37,7 @@ where
 
     column![title_bar("Texture", theme), container(pins).padding([4, 0])]
         .width(130.0)
-        .into()
+        .boxed()
 }
 
 pub fn color_mix_node<'a, Message>(theme: &'a Theme) -> iced::Element<'a, Message>
@@ -79,7 +80,7 @@ where
 
     column![title_bar("Mix", theme), container(pins).padding([4, 0])]
         .width(130.0)
-        .into()
+        .boxed()
 }
 
 pub fn gradient_node<'a, Message>(theme: &'a Theme) -> iced::Element<'a, Message>
@@ -113,5 +114,5 @@ where
         container(pins).padding([4, 0])
     ]
     .width(130.0)
-    .into()
+    .boxed()
 }

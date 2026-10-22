@@ -5,6 +5,7 @@
 //! Supports expandable options for configuring min/max/step.
 
 use demo_common::NodeContentStyle;
+use iced::Widget as _;
 use iced::{
     Color, Length,
     widget::{button, column, container, row, slider, text, text_input},
@@ -261,9 +262,9 @@ where
             column![min_input, max_input, step_input].spacing(4)
         ]
         .spacing(8)
-        .into()
+        .boxed()
     } else {
-        main_content.into()
+        main_content.boxed()
     };
 
     // Footer background - slightly darker than body
@@ -281,7 +282,7 @@ where
         )
     ]
     .width(180.0)
-    .into()
+    .boxed()
 }
 
 /// Slider style for the main value slider

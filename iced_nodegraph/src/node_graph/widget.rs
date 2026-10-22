@@ -133,9 +133,7 @@ where
         // This prevents Length::Fill children from expanding to full graph size
         let node_limits = layout::Limits::new(Size::ZERO, Size::INFINITE);
         for ((position, element), node_tree) in self.elements_iter_mut().zip(&mut tree.children) {
-            element
-                .as_widget_mut()
-                .layout(node_tree, renderer, &node_limits);
+            element.layout(node_tree, renderer, &node_limits);
             node_tree.translation = Vector::new(position.x, position.y);
         }
         tree.size = size;
@@ -194,9 +192,7 @@ where
                 .elements_iter_mut()
                 .zip(layout.iter_mut(&mut tree.children))
             {
-                element
-                    .as_widget_mut()
-                    .operate(node_tree, node_layout, viewport, renderer, operation);
+                element.operate(node_tree, node_layout, viewport, renderer, operation);
             }
         });
     }
@@ -231,7 +227,7 @@ where
             .map(|node| &mut node.element)
             .zip(layout.iter_mut(&mut tree.children))
             .flat_map(|(element, (node_layout, node_tree))| {
-                element.as_widget_mut().overlay(
+                element.overlay(
                     node_tree,
                     node_layout,
                     renderer,
@@ -362,7 +358,7 @@ where
                     {
                         return mouse::Interaction::ResizingDiagonallyDown;
                     }
-                    return node.element.as_widget().mouse_interaction(
+                    return node.element.mouse_interaction(
                         child_tree,
                         node_layout,
                         layout_cursor,
@@ -383,17 +379,12 @@ where
     }
 }
 
-impl<'a, I, Message, Theme, Renderer> From<NodeGraph<'a, I, Message, Theme, Renderer>>
-    for Element<'a, Message, Theme, Renderer>
+impl<I, Message, Theme, Renderer> iced_wgpu::core::widget::Meta
+    for NodeGraph<'_, I, Message, Theme, Renderer>
 where
     I: Ids,
-    Theme: Catalog + 'a,
-    Renderer: iced_wgpu::core::renderer::Renderer + 'a + iced_wgpu::primitive::Renderer,
-    Message: 'static,
+    Theme: Catalog,
 {
-    fn from(graph: NodeGraph<'a, I, Message, Theme, Renderer>) -> Self {
-        Element::new(graph)
-    }
 }
 
 /// Creates an empty graph over the [`Indexed`] vocabulary: `usize` node, pin

@@ -11,6 +11,7 @@
 
 mod common;
 
+use iced::Widget as _;
 use iced::advanced::widget::{Tree, Widget};
 use iced::advanced::{Layout, layout, mouse, renderer};
 use iced::widget::Space;
@@ -139,10 +140,10 @@ fn render() -> Option<Vec<[u8; 4]>> {
     graph = graph.push_node(node(
         0_usize,
         Point::ORIGIN,
-        Element::from(Space::new().width(60.0).height(40.0)),
+        Element::from(Space::new().width(60.0).height(40.0).boxed()),
     ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Mono, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,
@@ -213,6 +214,10 @@ fn foreign_theme_styles_through_its_catalog() {
 #[test]
 fn foreign_theme_is_an_element() {
     let _: Element<'_, (), Mono, Recorder> = NodeGraph::<Indexed, (), Mono, Recorder>::new()
-        .push_node(node(0_usize, Point::ORIGIN, Element::from(Space::new())))
-        .into();
+        .push_node(node(
+            0_usize,
+            Point::ORIGIN,
+            Element::from(Space::new().boxed()),
+        ))
+        .boxed();
 }

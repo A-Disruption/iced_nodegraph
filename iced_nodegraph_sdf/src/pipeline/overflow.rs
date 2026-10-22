@@ -114,7 +114,9 @@ impl Readback {
             _ => {
                 let f = self.in_flight.take().expect("state checked above");
                 let report = {
-                    let data = f.buffer.slice(..f.used).get_mapped_range();
+                    // A mapped range that cannot be viewed is a failed map by
+                    // another name: drop the buffer, re-arm, as above.
+                    let data = f.buffer.slice(..f.used).get_mapped_range().ok()?;
                     reduce(&data)
                 };
                 f.buffer.unmap();

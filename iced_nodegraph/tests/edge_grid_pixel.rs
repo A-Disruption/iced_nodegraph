@@ -10,6 +10,7 @@
 
 mod common;
 
+use iced::Widget as _;
 use iced::advanced::widget::{Tree, Widget};
 use iced::advanced::{Layout, layout, mouse, renderer};
 use iced::{Color, Element, Length, Point, Rectangle, Size, Theme};
@@ -66,16 +67,20 @@ fn render_edge_grid() -> Option<Vec<[u8; 4]>> {
         // opaque fill can occlude edges running behind it.
         let pins = Column::with_children(vec![
             Element::from(
-                node_pin(PinSide::Right, 0usize, text("o")).direction(PinDirection::Output),
+                node_pin(PinSide::Right, 0usize, text("o"))
+                    .direction(PinDirection::Output)
+                    .boxed(),
             ),
             Element::from(
-                node_pin(PinSide::Left, 1usize, text("i")).direction(PinDirection::Input),
+                node_pin(PinSide::Left, 1usize, text("i"))
+                    .direction(PinDirection::Input)
+                    .boxed(),
             ),
         ]);
         let content: Element<'static, (), Theme, Renderer> = container(pins)
             .width(Length::Fixed(70.0))
             .height(Length::Fixed(60.0))
-            .into();
+            .boxed();
         graph = graph.push_node(node(i, Point::new(c * sx, r * sy), content));
     }
 
@@ -99,7 +104,7 @@ fn render_edge_grid() -> Option<Vec<[u8; 4]>> {
         );
     }
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,
@@ -295,16 +300,20 @@ fn render_minimal_edges() -> Option<Vec<[u8; 4]>> {
         // edge blob (the SDF crate and iced_wgpu both render these edges cleanly).
         let pins = Column::with_children(vec![
             Element::from(
-                node_pin(PinSide::Right, 0usize, text("o")).direction(PinDirection::Output),
+                node_pin(PinSide::Right, 0usize, text("o"))
+                    .direction(PinDirection::Output)
+                    .boxed(),
             ),
             Element::from(
-                node_pin(PinSide::Left, 1usize, text("i")).direction(PinDirection::Input),
+                node_pin(PinSide::Left, 1usize, text("i"))
+                    .direction(PinDirection::Input)
+                    .boxed(),
             ),
         ]);
         let content: Element<'static, (), Theme, Renderer> = container(pins)
             .width(Length::Fixed(70.0))
             .height(Length::Fixed(60.0))
-            .into();
+            .boxed();
         graph = graph.push_node(node(i, *p, content));
     }
     // node0 -> node1 (horizontal), node0 -> node3 (diagonal long), node2 -> node1 (diagonal).
@@ -319,7 +328,7 @@ fn render_minimal_edges() -> Option<Vec<[u8; 4]>> {
         );
     }
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,

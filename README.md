@@ -39,7 +39,7 @@ cargo add iced --features wgpu
 
 ```rust
 use iced_nodegraph::prelude::*;
-use iced::{Element, Point};
+use iced::{Element, Point, Widget};
 
 fn view(&self) -> Element<'_, Message> {
     node_graph()
@@ -50,7 +50,7 @@ fn view(&self) -> Element<'_, Message> {
         .push_node(node(1, Point::new(525.0, 175.0), another_node()))
         // An edge connects two pins, addressed as (node id, pin id).
         .push_edge(edge((), PinRef::new(0, 0), PinRef::new(1, 0)))
-        .into()
+        .boxed()
 }
 ```
 

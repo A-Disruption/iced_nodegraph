@@ -60,6 +60,7 @@ fn headless_renderer() -> Option<Renderer> {
         power_preference: wgpu::PowerPreference::LowPower,
         compatible_surface: None,
         force_fallback_adapter: false,
+        ..Default::default()
     }))
     .ok()?;
     let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
@@ -138,7 +139,7 @@ pub fn viewport(size: iced_wgpu::core::Size<u32>, scale: f32) -> Viewport {
 /// On master `Tree::new` builds the root and nothing else — the widget's own
 /// `diff` is what fills in the children. A tree that was only `new`ed has no
 /// node or pin subtrees, so no pin resolves and nothing inside a node draws.
-pub fn tree<Message, Theme, R>(widget: &mut dyn Widget<Message, Theme, R>) -> Tree
+pub fn tree<Message, Theme, R>(widget: &mut impl Widget<Message, Theme, R>) -> Tree
 where
     R: iced_wgpu::core::Renderer,
 {

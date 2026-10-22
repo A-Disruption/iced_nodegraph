@@ -16,6 +16,7 @@
 //! guarantees live in the overlay element's presence, the absolute rect it
 //! draws at, and the cursor it receives -- not in pixel output.
 
+use iced::Widget as _;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -132,11 +133,7 @@ impl Widget<(), Theme, Recorder> for OverlayProbe {
     }
 }
 
-impl<'a> From<OverlayProbe> for Element<'a, (), Theme, Recorder> {
-    fn from(w: OverlayProbe) -> Self {
-        Element::new(w)
-    }
-}
+impl iced::advanced::widget::Meta for OverlayProbe {}
 
 // A leaf with no overlay (the trait default returns none).
 struct PlainLeaf;
@@ -159,11 +156,7 @@ impl Widget<(), Theme, Recorder> for PlainLeaf {
     ) {
     }
 }
-impl<'a> From<PlainLeaf> for Element<'a, (), Theme, Recorder> {
-    fn from(w: PlainLeaf) -> Self {
-        Element::new(w)
-    }
-}
+impl iced::advanced::widget::Meta for PlainLeaf {}
 
 const VIEWPORT: Size = Size::new(1024.0, 768.0);
 
@@ -189,7 +182,7 @@ fn graph_with_node(
         .camera(camera_pos, camera_zoom);
     graph = graph.push_node(node(0usize, node_world, element));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         renderer,
@@ -227,7 +220,7 @@ fn overlay_forwarded_when_child_has_one() {
         Point::new(50.0, 50.0),
         Point::ORIGIN,
         1.0,
-        Element::from(OverlayProbe { log: Rc::default() }),
+        Element::from(OverlayProbe { log: Rc::default() }.boxed()),
         &renderer,
     );
     let layout = Layout::new(layout_node);
@@ -248,7 +241,7 @@ fn no_overlay_when_no_child_has_one() {
         Point::new(50.0, 50.0),
         Point::ORIGIN,
         1.0,
-        Element::from(PlainLeaf),
+        Element::from(PlainLeaf.boxed()),
         &renderer,
     );
     let layout = Layout::new(layout_node);
@@ -278,7 +271,7 @@ fn overlay_draws_through_camera_transform() {
         world,
         cam_pos,
         zoom,
-        Element::from(OverlayProbe { log: Rc::default() }),
+        Element::from(OverlayProbe { log: Rc::default() }.boxed()),
         &renderer,
     );
     let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
@@ -339,7 +332,7 @@ fn overlay_receives_the_cursor_in_its_anchor_space() {
         world,
         cam_pos,
         zoom,
-        Element::from(OverlayProbe { log: log.clone() }),
+        Element::from(OverlayProbe { log: log.clone() }.boxed()),
         &renderer,
     );
     let layout = Layout::new(layout_node).move_to(Point::ORIGIN + origin);
@@ -389,7 +382,7 @@ fn overlay_anchored_on_screen_has_room_under_pan() {
         world,
         cam_pos,
         zoom,
-        Element::from(OverlayProbe { log: log.clone() }),
+        Element::from(OverlayProbe { log: log.clone() }.boxed()),
         &renderer,
     );
     let layout = Layout::new(layout_node);
@@ -433,7 +426,7 @@ fn overlay_survives_the_runtime_clip_at_zoom() {
         world,
         Point::ORIGIN,
         zoom,
-        Element::from(OverlayProbe { log: log.clone() }),
+        Element::from(OverlayProbe { log: log.clone() }.boxed()),
         &renderer,
     );
     let layout = Layout::new(layout_node);
@@ -487,7 +480,7 @@ fn overlay_lays_out_in_layout_units() {
         Point::new(30.0, 40.0),
         Point::ORIGIN,
         zoom,
-        Element::from(OverlayProbe { log: log.clone() }),
+        Element::from(OverlayProbe { log: log.clone() }.boxed()),
         &renderer,
     );
     let layout = Layout::new(layout_node);

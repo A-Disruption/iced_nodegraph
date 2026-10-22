@@ -8,6 +8,7 @@ mod shader_graph;
 
 use compiler::ShaderCompiler;
 use demo_common::Demo;
+use iced::Widget as _;
 use iced::{
     Element, Event, Length, Point, Subscription, Task, Theme, Vector, event, keyboard,
     widget::{column, container, opaque, stack, text},
@@ -349,7 +350,7 @@ impl demo_common::Demo for Application {
                     .map(|(from, to)| ng_edge((), *from, *to)),
             );
 
-        let graph_element: Element<Message> = graph.into();
+        let graph_element: Element<Message> = graph.boxed();
 
         // Show command palette overlay if open. `opaque` blocks wheel events
         // from reaching the NodeGraph behind it; the palette's internal
@@ -368,7 +369,7 @@ impl demo_common::Demo for Application {
                     || Message::CommandPaletteCancel,
                 ))
             ]
-            .into()
+            .boxed()
         } else {
             graph_element
         }
@@ -570,7 +571,7 @@ fn create_node_widget<'a>(
         container(iced::widget::Column::with_children(pin_elements).spacing(2)).padding([6, 0])
     };
 
-    column![title_bar, pin_section].width(160.0).into()
+    column![title_bar, pin_section].width(160.0).boxed()
 }
 
 /// Colors a node's pins by their socket data-type marker.
@@ -614,18 +615,18 @@ fn create_typed_pin<'a, Message: Clone + 'a>(
         SocketType::Float => node_pin(side, pin_id, content)
             .direction(direction)
             .info(::std::any::TypeId::of::<colors::Float>())
-            .into(),
+            .boxed(),
         SocketType::Vec2 => node_pin(side, pin_id, content)
             .direction(direction)
             .info(::std::any::TypeId::of::<colors::Vec2>())
-            .into(),
+            .boxed(),
         SocketType::Vec3 => node_pin(side, pin_id, content)
             .direction(direction)
             .info(::std::any::TypeId::of::<colors::Vec3>())
-            .into(),
+            .boxed(),
         SocketType::Vec4 => node_pin(side, pin_id, content)
             .direction(direction)
             .info(::std::any::TypeId::of::<colors::Vec4>())
-            .into(),
+            .boxed(),
     }
 }

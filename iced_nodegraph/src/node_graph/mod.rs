@@ -35,8 +35,9 @@ use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use iced_nodegraph_sdf::SdfStats;
+use iced_widget::Widget as _;
 use iced_widget::core::widget::Id as WidgetId;
-use iced_widget::core::{Element, Length, Point, Size, Vector};
+use iced_widget::core::{Element, Length, Point, Size, Vector, Widget};
 
 use self::focus::{FocusOptions, FocusTarget};
 use self::widget::edge_path;
@@ -161,12 +162,12 @@ pub struct Node<
 pub fn node<'a, I: Ids, Message, Theme: Catalog, Renderer>(
     id: I::NodeId,
     position: Point,
-    element: impl Into<Element<'a, Message, Theme, Renderer>>,
+    element: impl Widget<Message, Theme, Renderer> + 'a,
 ) -> Node<'a, I, Message, Theme, Renderer> {
     Node {
         id,
         position,
-        element: element.into(),
+        element: element.boxed(),
         selected: false,
         resizable: false,
         frame: false,

@@ -221,6 +221,7 @@ impl TestRenderer {
             power_preference: PowerPreference::LowPower,
             compatible_surface: None,
             force_fallback_adapter: false,
+            ..Default::default()
         }))
         .expect("No GPU adapter found");
 
@@ -610,7 +611,7 @@ impl TestRenderer {
                 timeout: Some(std::time::Duration::from_secs(5)),
             })
             .unwrap();
-        let data = slice.get_mapped_range();
+        let data = slice.get_mapped_range().expect("readback is mapped");
         let mut pixels = vec![[0u8; 4]; (width * height) as usize];
         for y in 0..height {
             let src_offset = (y * padded_row) as usize;
@@ -874,7 +875,7 @@ impl TestRenderer {
                 timeout: Some(std::time::Duration::from_secs(5)),
             })
             .unwrap();
-        let data = slice.get_mapped_range();
+        let data = slice.get_mapped_range().expect("readback is mapped");
         let mut t = [0u64; 4];
         for (k, slot) in t.iter_mut().enumerate() {
             *slot = u64::from_le_bytes(data[k * 8..k * 8 + 8].try_into().unwrap());
@@ -1285,7 +1286,7 @@ impl TestRenderer {
                 timeout: Some(std::time::Duration::from_secs(10)),
             })
             .unwrap();
-        let data = slice.get_mapped_range();
+        let data = slice.get_mapped_range().expect("readback is mapped");
         let mut t = [0u64; 6];
         for (k, slot) in t.iter_mut().enumerate() {
             *slot = u64::from_le_bytes(data[k * 8..k * 8 + 8].try_into().unwrap());
@@ -1302,7 +1303,10 @@ impl TestRenderer {
             })
             .unwrap();
         let (coarse_demand_max, coarse_demand_sum) = {
-            let d = coarse_rb.slice(..).get_mapped_range();
+            let d = coarse_rb
+                .slice(..)
+                .get_mapped_range()
+                .expect("readback is mapped");
             let mut max = 0u32;
             let mut sum = 0u64;
             for c in d.as_chunks::<4>().0 {
@@ -1316,7 +1320,10 @@ impl TestRenderer {
         // `fine_counts` packs the live slot count in its low 16 bits and the
         // dropped-candidate count in its high 16 bits (`FINE_COUNT_MASK`).
         let (fine_slot_sum, fine_slot_max, fine_live_tiles, fine_evicted_tiles) = {
-            let d = fine_rb.slice(..).get_mapped_range();
+            let d = fine_rb
+                .slice(..)
+                .get_mapped_range()
+                .expect("readback is mapped");
             let mut sum = 0u64;
             let mut max = 0u32;
             let mut live = 0u32;
@@ -1649,7 +1656,7 @@ impl TestRenderer {
             })
             .unwrap();
 
-        let data = slice.get_mapped_range();
+        let data = slice.get_mapped_range().expect("readback is mapped");
         let mut pixels = vec![[0u8; 4]; (width * height) as usize];
         for y in 0..height {
             let src_offset = (y * padded_row) as usize;
@@ -1834,7 +1841,7 @@ impl TestRenderer {
                 timeout: Some(std::time::Duration::from_secs(5)),
             })
             .unwrap();
-        let data = slice.get_mapped_range();
+        let data = slice.get_mapped_range().expect("readback is mapped");
         let px: Vec<[u8; 4]> = data.as_chunks::<4>().0.to_vec();
         drop(data);
         readback.unmap();
@@ -1942,7 +1949,7 @@ impl TestRenderer {
                 timeout: Some(std::time::Duration::from_secs(5)),
             })
             .unwrap();
-        let data = slice.get_mapped_range();
+        let data = slice.get_mapped_range().expect("readback is mapped");
         let px: Vec<[u8; 4]> = data.as_chunks::<4>().0.to_vec();
         drop(data);
         readback.unmap();
@@ -2062,7 +2069,7 @@ impl TestRenderer {
                     timeout: Some(std::time::Duration::from_secs(5)),
                 })
                 .unwrap();
-            let data = slice.get_mapped_range();
+            let data = slice.get_mapped_range().expect("readback is mapped");
             out.push(data.as_chunks::<4>().0.to_vec());
             drop(data);
             readback.unmap();
@@ -4918,7 +4925,10 @@ fn render_pipeline_frame(
             timeout: Some(std::time::Duration::from_secs(10)),
         })
         .unwrap();
-    let data = readback.slice(..).get_mapped_range();
+    let data = readback
+        .slice(..)
+        .get_mapped_range()
+        .expect("readback is mapped");
     let mut px = vec![[0u8; 4]; (w * h) as usize];
     for y in 0..h {
         let src = (y * padded_row) as usize;
@@ -5043,7 +5053,10 @@ fn pipeline_frame_bounded(
             timeout: Some(std::time::Duration::from_secs(10)),
         })
         .unwrap();
-    let data = readback.slice(..).get_mapped_range();
+    let data = readback
+        .slice(..)
+        .get_mapped_range()
+        .expect("readback is mapped");
     let mut px = vec![[0u8; 4]; (w * h) as usize];
     for y in 0..h {
         let src = (y * padded_row) as usize;

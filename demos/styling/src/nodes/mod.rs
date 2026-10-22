@@ -1,4 +1,5 @@
 use demo_common::{NodeContentStyle, node_title_bar};
+use iced::Widget as _;
 use iced::{
     Length,
     alignment::Horizontal,
@@ -51,7 +52,7 @@ where
         .padding([8, 10]),
     ]
     .width(160.0)
-    .into()
+    .boxed()
 }
 
 /// Determines the content style based on the node's fill color.

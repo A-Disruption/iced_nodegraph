@@ -4,6 +4,7 @@
 //! of `iced_nodegraph::Node::class`: the target's style is the connected config
 //! layered over the Catalog's node class.
 
+use iced::Widget as _;
 use std::fmt;
 
 use demo_common::NodeContentStyle;
@@ -78,5 +79,5 @@ where
         container(content).padding([8, 10])
     ]
     .width(180.0)
-    .into()
+    .boxed()
 }

@@ -58,6 +58,7 @@ use iced_wgpu::core::{
     Layout, Shell, Widget, layout, mouse, renderer,
     widget::{Tree, tree},
 };
+use iced_widget::Widget as _;
 use iced_widget::core::{Element, Event, Length, Point, Rectangle, Size, Vector};
 
 use crate::ids::{Id, Ids};
@@ -233,14 +234,14 @@ where
     pub fn new(
         side: PinSide,
         pin_id: P,
-        content: impl Into<Element<'a, Message, Theme, Renderer>>,
+        content: impl Widget<Message, Theme, Renderer> + 'a,
     ) -> Self {
         Self {
             side,
             direction: PinDirection::Both,
             pin_id,
             user_info: (),
-            content: content.into(),
+            content: content.boxed(),
             interactions_disabled: false,
         }
     }
@@ -379,14 +380,12 @@ where
     }
 
     fn size(&self) -> Size<Length> {
-        self.content.as_widget().size()
+        self.content.size()
     }
 
     fn layout(&mut self, tree: &mut Tree, renderer: &Renderer, limits: &layout::Limits) {
         if let Some(content_tree) = tree.children.first_mut() {
-            self.content
-                .as_widget_mut()
-                .layout(content_tree, renderer, limits);
+            self.content.layout(content_tree, renderer, limits);
             content_tree.translation = Vector::ZERO;
             tree.size = content_tree.size;
         } else {
@@ -414,7 +413,7 @@ where
             state.user_info = self.user_info.clone();
         }
         if let Some((child_layout, child_tree)) = layout.iter_mut(&mut tree.children).next() {
-            self.content.as_widget_mut().update(
+            self.content.update(
                 child_tree,
                 event,
                 child_layout,
@@ -437,7 +436,7 @@ where
         viewport: &Rectangle,
     ) {
         if let Some((child_layout, child_tree)) = layout.iter(&tree.children).next() {
-            self.content.as_widget().draw(
+            self.content.draw(
                 child_tree,
                 renderer,
                 theme,
@@ -458,14 +457,8 @@ where
         renderer: &Renderer,
     ) -> mouse::Interaction {
         if let Some((content_layout, content_tree)) = layout.iter(&tree.children).next() {
-
-            self.content.as_widget().mouse_interaction(
-                content_tree,
-                content_layout,
-                cursor,
-                viewport,
-                renderer,
-            )
+            self.content
+                .mouse_interaction(content_tree, content_layout, cursor, viewport, renderer)
         } else {
             mouse::Interaction::default()
         }
@@ -483,25 +476,19 @@ where
     }
 }
 
-impl<'a, P, UI, Message, Theme, Renderer> From<NodePin<'a, P, UI, Message, Theme, Renderer>>
-    for Element<'a, Message, Theme, Renderer>
+impl<P, UI, Message, Theme, Renderer> iced_wgpu::core::widget::Meta
+    for NodePin<'_, P, UI, Message, Theme, Renderer>
 where
     P: Id,
-    UI: Clone + 'static,
-    Theme: 'a,
-    Renderer: renderer::Renderer + 'a,
-    Message: 'a,
+    Renderer: renderer::Renderer,
 {
-    fn from(widget: NodePin<'a, P, UI, Message, Theme, Renderer>) -> Self {
-        Element::new(widget)
-    }
 }
 
 /// Creates a [`NodePin`] on `side` with the given id wrapping `content`.
 pub fn node_pin<'a, P, Message, Theme, Renderer>(
     side: PinSide,
     pin_id: P,
-    content: impl Into<Element<'a, Message, Theme, Renderer>>,
+    content: impl Widget<Message, Theme, Renderer> + 'a,
 ) -> NodePin<'a, P, (), Message, Theme, Renderer>
 where
     P: Id,
@@ -586,18 +573,18 @@ mod tests {
     #[test]
     fn content_tree_is_rebuilt_when_the_content_type_changes() {
         let mut stateful: Element<'_, (), iced::Theme, iced::Renderer> =
-            node_pin(PinSide::Left, 0usize, text_input("", "x")).into();
+            node_pin(PinSide::Left, 0usize, text_input("", "x")).boxed();
         let mut tree = grown(&mut stateful);
         let stateful_tag = tree.children[0].tag;
 
         // `Tree::diff` takes `BorrowMut` on master, so the element it is
         // reconciled against has to be held mutably.
         let mut stateless: Element<'_, (), iced::Theme, iced::Renderer> =
-            node_pin(PinSide::Left, 0usize, text("y")).into();
+            node_pin(PinSide::Left, 0usize, text("y")).boxed();
         tree.diff(&mut stateless);
 
         let mut fresh: Element<'_, (), iced::Theme, iced::Renderer> =
-            node_pin(PinSide::Left, 0usize, text("y")).into();
+            node_pin(PinSide::Left, 0usize, text("y")).boxed();
 
         assert_eq!(tree.children.len(), 1);
         assert_ne!(tree.children[0].tag, stateful_tag);
@@ -609,10 +596,10 @@ mod tests {
     #[test]
     fn the_pin_keeps_its_own_state_across_a_content_change() {
         let before: Element<'_, (), iced::Theme, iced::Renderer> =
-            node_pin(PinSide::Left, 7usize, text("a")).into();
+            node_pin(PinSide::Left, 7usize, text("a")).boxed();
         let mut tree = Tree::new(&before);
         let mut after: Element<'_, (), iced::Theme, iced::Renderer> =
-            node_pin(PinSide::Left, 7usize, text_input("", "b")).into();
+            node_pin(PinSide::Left, 7usize, text_input("", "b")).boxed();
         tree.diff(&mut after);
 
         assert_eq!(tree.tag, tree::Tag::of::<PinSlot>());
@@ -625,7 +612,7 @@ mod tests {
     #[test]
     fn a_pin_of_another_type_is_told_apart_by_its_slot() {
         let pin: Element<'_, (), iced::Theme, iced::Renderer> =
-            node_pin(PinSide::Left, "named", text("a")).into();
+            node_pin(PinSide::Left, "named", text("a")).boxed();
         let tree = Tree::new(&pin);
 
         assert_eq!(tree.tag, tree::Tag::of::<PinSlot>());

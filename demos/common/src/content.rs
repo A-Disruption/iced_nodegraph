@@ -9,8 +9,8 @@
 //! its rounded top corners match the rendered node silhouette.
 
 use iced::{
-    Color, Padding, Theme,
-    widget::{Container, container, text},
+    Color, Padding, Theme, Widget,
+    widget::{container, text},
 };
 use iced_nodegraph::node_header;
 
@@ -164,10 +164,7 @@ impl NodeContentStyle {
 pub fn node_title_bar<'a, Message>(
     title: impl Into<String>,
     style: NodeContentStyle,
-) -> Container<'a, Message, Theme, iced::Renderer>
-where
-    Message: Clone + 'a,
-{
+) -> impl Widget<Message> + 'a {
     let title_text = text(title.into()).size(13).color(style.title_text);
 
     node_header(

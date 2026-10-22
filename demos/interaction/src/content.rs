@@ -4,6 +4,7 @@
 //! [`demo_common::node_title_bar`] instead.
 
 use demo_common::NodeContentStyle;
+use iced::Widget;
 use iced::{
     Element, Length, Padding, Theme,
     widget::{column, container, text},
@@ -21,7 +22,7 @@ use iced_nodegraph::node_header;
 pub fn simple_node<'a, Message>(
     title: impl Into<String>,
     style: NodeContentStyle,
-    content: impl Into<Element<'a, Message, Theme, iced::Renderer>>,
+    content: impl Widget<Message> + 'a,
 ) -> Element<'a, Message, Theme, iced::Renderer>
 where
     Message: Clone + 'a,
@@ -61,5 +62,5 @@ where
             })
     ]
     .width(Length::Fill)
-    .into()
+    .boxed()
 }

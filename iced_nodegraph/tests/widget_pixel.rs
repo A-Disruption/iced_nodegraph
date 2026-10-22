@@ -18,6 +18,7 @@
 
 mod common;
 
+use iced::Widget as _;
 use iced::advanced::widget::{Tree, Widget};
 use iced::advanced::{Layout, layout, mouse, renderer};
 use iced::widget::text;
@@ -58,10 +59,10 @@ fn render_one_node() -> Option<Vec<[u8; 4]>> {
     graph = graph.push_node(node(
         0_usize,
         Point::new(0.0, 0.0),
-        Element::from(text("Hi")),
+        Element::from(text("Hi").boxed()),
     ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,
@@ -214,7 +215,8 @@ fn zoomout_grid_missing_nodes_at(scale: f32, frames: u32, cam: Point, zoom: f32)
                     Element::from(
                         container(text(""))
                             .width(Length::Fixed(nw))
-                            .height(Length::Fixed(nh)),
+                            .height(Length::Fixed(nh))
+                            .boxed(),
                     ),
                 )
                 .style(|theme, status| NodeStyle {
@@ -224,7 +226,7 @@ fn zoomout_grid_missing_nodes_at(scale: f32, frames: u32, cam: Point, zoom: f32)
             );
         }
 
-        let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+        let mut tree = common::tree(&mut graph);
         graph.layout(
             &mut tree,
             &*renderer,
@@ -381,7 +383,8 @@ fn offscreen_node_does_not_desync_later_nodes() {
                 Element::from(
                     container(text("Xy"))
                         .width(Length::Fixed(nw))
-                        .height(Length::Fixed(nh)),
+                        .height(Length::Fixed(nh))
+                        .boxed(),
                 ),
             )
             .style(|theme, status| NodeStyle {
@@ -393,7 +396,7 @@ fn offscreen_node_does_not_desync_later_nodes() {
         );
     }
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,
@@ -525,13 +528,14 @@ fn render_node_selection(selected: bool) -> Option<Vec<[u8; 4]>> {
             Element::from(
                 iced::widget::container(text("Node"))
                     .width(Length::Fixed(160.0))
-                    .height(Length::Fixed(90.0)),
+                    .height(Length::Fixed(90.0))
+                    .boxed(),
             ),
         )
         .selected(selected),
     );
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,
@@ -594,7 +598,8 @@ fn render_pin_shape(shape: iced_nodegraph::PinShape) -> Option<Vec<[u8; 4]>> {
                     node_pin(PinSide::Left, 0_usize, text("")).direction(PinDirection::Output),
                 )
                 .width(Length::Fixed(120.0))
-                .height(Length::Fixed(80.0)),
+                .height(Length::Fixed(80.0))
+                .boxed(),
             ),
         )
         .pin_style(move |theme, _pin, _peer, status| PinStyle {
@@ -609,7 +614,7 @@ fn render_pin_shape(shape: iced_nodegraph::PinShape) -> Option<Vec<[u8; 4]>> {
         }),
     );
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,
@@ -743,12 +748,20 @@ fn render_routed_edge(scene: RouteScene) -> Option<Vec<[u8; 4]>> {
     graph = graph.push_node(node(
         0usize,
         Point::new(0.0, 0.0),
-        Element::from(node_pin(PinSide::Right, 0usize, pin_body()).direction(PinDirection::Output)),
+        Element::from(
+            node_pin(PinSide::Right, 0usize, pin_body())
+                .direction(PinDirection::Output)
+                .boxed(),
+        ),
     ));
     graph = graph.push_node(node(
         1usize,
         Point::new(200.0, 0.0),
-        Element::from(node_pin(PinSide::Left, 0usize, pin_body()).direction(PinDirection::Input)),
+        Element::from(
+            node_pin(PinSide::Left, 0usize, pin_body())
+                .direction(PinDirection::Input)
+                .boxed(),
+        ),
     ));
 
     let routed = matches!(
@@ -762,7 +775,7 @@ fn render_routed_edge(scene: RouteScene) -> Option<Vec<[u8; 4]>> {
         graph = graph.push_anchor(anchor(ANCHOR, Point::new(115.0, 160.0)));
     }
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,
@@ -885,12 +898,20 @@ fn render_route_drag(route: &[usize], drag: bool) -> Option<Vec<[u8; 4]>> {
     graph = graph.push_node(node(
         0usize,
         Point::new(0.0, 0.0),
-        Element::from(node_pin(PinSide::Right, 0usize, pin_body()).direction(PinDirection::Output)),
+        Element::from(
+            node_pin(PinSide::Right, 0usize, pin_body())
+                .direction(PinDirection::Output)
+                .boxed(),
+        ),
     ));
     graph = graph.push_node(node(
         1usize,
         Point::new(200.0, 0.0),
-        Element::from(node_pin(PinSide::Left, 0usize, pin_body()).direction(PinDirection::Input)),
+        Element::from(
+            node_pin(PinSide::Left, 0usize, pin_body())
+                .direction(PinDirection::Input)
+                .boxed(),
+        ),
     ));
     graph = graph.push_anchor(anchor(ANCHOR, Point::new(115.0, 160.0)));
     graph = graph.push_edge(
@@ -902,7 +923,7 @@ fn render_route_drag(route: &[usize], drag: bool) -> Option<Vec<[u8; 4]>> {
         .route(route.to_vec()),
     );
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,
@@ -1015,14 +1036,18 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
             0usize,
             Point::new(0.0, 0.0),
             Element::from(
-                node_pin(PinSide::Right, 0usize, pin_body()).direction(PinDirection::Output),
+                node_pin(PinSide::Right, 0usize, pin_body())
+                    .direction(PinDirection::Output)
+                    .boxed(),
             ),
         ));
         graph = graph.push_node(node(
             1usize,
             Point::new(200.0, 0.0),
             Element::from(
-                node_pin(PinSide::Left, 0usize, pin_body()).direction(PinDirection::Input),
+                node_pin(PinSide::Left, 0usize, pin_body())
+                    .direction(PinDirection::Input)
+                    .boxed(),
             ),
         ));
         graph = graph.push_anchor(anchor(ANCHOR, Point::new(115.0, 160.0)));
@@ -1065,7 +1090,7 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
     ];
 
     let mut graph = scene(&[ANCHOR]);
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,
@@ -1079,7 +1104,7 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
 
     for (route, event, at) in steps {
         let mut g = scene(route);
-        tree.diff(&mut g as &mut dyn Widget<(), Theme, Renderer>);
+        tree.diff(&mut g);
         g.update(
             &mut tree,
             &event,
@@ -1093,7 +1118,7 @@ fn render_regrab(after_detach: &[usize], at_reattach: &[usize]) -> Option<Vec<[u
 
     // The frame the user is looking at: snapped back on, host at `at_reattach`.
     let mut final_graph = scene(at_reattach);
-    tree.diff(&mut final_graph as &mut dyn Widget<(), Theme, Renderer>);
+    tree.diff(&mut final_graph);
     final_graph.draw(
         &tree,
         renderer,

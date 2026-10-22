@@ -9,6 +9,7 @@
 //! but we do not need a real renderer: the bug is observable in a single
 //! argument value, not in pixel output.
 
+use iced::Widget as _;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -68,11 +69,7 @@ impl<Message> Widget<Message, Theme, Recorder> for ViewportRecorder {
     }
 }
 
-impl<'a, Message: 'a> From<ViewportRecorder> for Element<'a, Message, Theme, Recorder> {
-    fn from(value: ViewportRecorder) -> Self {
-        Element::new(value)
-    }
-}
+impl iced::advanced::widget::Meta for ViewportRecorder {}
 
 // ---------------------------------------------------------------------------
 // The actual regression test.
@@ -102,7 +99,11 @@ fn build_graph_with_recorder(
     let mut graph: Graph = NodeGraph::default()
         .width(Length::Fixed(graph_w))
         .height(Length::Fixed(graph_h));
-    graph = graph.push_node(node(0_usize, node_world_pos, Element::from(recorder)));
+    graph = graph.push_node(node(
+        0_usize,
+        node_world_pos,
+        Element::from(recorder.boxed()),
+    ));
     (graph, on_draw, on_update, on_clip)
 }
 
@@ -115,7 +116,7 @@ fn draw_clips_child_viewport_to_graph_bounds() {
     let (mut graph, on_draw, _on_update, _on_clip) =
         build_graph_with_recorder(200.0, 200.0, Point::new(500.0, 500.0));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let mut renderer = Recorder::detached();
     graph.layout(
         &mut tree,
@@ -163,7 +164,7 @@ fn draw_clips_node_content_layer_to_graph_bounds() {
     let (mut graph, _on_draw, _on_update, on_clip) =
         build_graph_with_recorder(200.0, 200.0, Point::new(180.0, 50.0));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let mut renderer = Recorder::detached();
     graph.layout(
         &mut tree,
@@ -219,14 +220,14 @@ fn run_update_with_cursor(graph_w: f32, graph_h: f32, cursor: mouse::Cursor) -> 
     base_graph = base_graph.push_node(node(
         0_usize,
         Point::new(0.0, 0.0),
-        Element::<(), _, _>::from(EmptyLeaf),
+        Element::<(), _, _>::from(EmptyLeaf.boxed()),
     ));
 
     let camera_changed = Rc::new(Cell::new(false));
     let cc = camera_changed.clone();
     let mut graph = base_graph.on_camera(move |_pos, _zoom| cc.set(true));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let renderer = Recorder::detached();
     graph.layout(
         &mut tree,
@@ -274,11 +275,7 @@ impl<Message> Widget<Message, Theme, Recorder> for EmptyLeaf {
     ) {
     }
 }
-impl<'a, Message: 'a> From<EmptyLeaf> for Element<'a, Message, Theme, Recorder> {
-    fn from(w: EmptyLeaf) -> Self {
-        Element::new(w)
-    }
-}
+impl iced::advanced::widget::Meta for EmptyLeaf {}
 
 #[test]
 fn wheel_scroll_with_levitating_cursor_does_not_zoom() {
@@ -329,7 +326,7 @@ fn update_clips_child_viewport_to_graph_bounds() {
     let (mut graph, _on_draw, on_update, _on_clip) =
         build_graph_with_recorder(200.0, 200.0, Point::new(500.0, 500.0));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let renderer = Recorder::detached();
     graph.layout(
         &mut tree,
@@ -381,7 +378,7 @@ fn content_clip_at(widget_origin: Vector, node_world: Point) -> Option<Rectangle
     let (mut graph, _on_draw, _on_update, on_clip) =
         build_graph_with_recorder(200.0, 200.0, node_world);
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let mut renderer = Recorder::detached();
     graph.layout(
         &mut tree,

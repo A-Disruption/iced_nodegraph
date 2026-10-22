@@ -12,6 +12,7 @@
 //! (matching iced_graphics' `current * transformation` composition) and capture
 //! the bounds handed to `draw_primitive` (the SDF clip rect, in absolute pixels).
 
+use iced::Widget as _;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -68,11 +69,7 @@ impl<Message> Widget<Message, Theme, Recorder> for ContentProbe {
     }
 }
 
-impl<'a, Message: 'a> From<ContentProbe> for Element<'a, Message, Theme, Recorder> {
-    fn from(w: ContentProbe) -> Self {
-        Element::new(w)
-    }
-}
+impl iced::advanced::widget::Meta for ContentProbe {}
 
 /// The graph shape every case here builds: default ids, no pin payload, the
 /// recording renderer.
@@ -91,9 +88,13 @@ fn draw_at_origin(
         .width(Length::Fixed(400.0))
         .height(Length::Fixed(400.0))
         .camera(camera_pos, camera_zoom);
-    graph = graph.push_node(node(0_usize, node_world, Element::from(ContentProbe)));
+    graph = graph.push_node(node(
+        0_usize,
+        node_world,
+        Element::from(ContentProbe.boxed()),
+    ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
 
@@ -188,9 +189,13 @@ fn click_select(
         .on_select(move |ids| {
             *sel.borrow_mut() = Some(ids);
         });
-    graph = graph.push_node(node(0_usize, node_world, Element::from(ContentProbe)));
+    graph = graph.push_node(node(
+        0_usize,
+        node_world,
+        Element::from(ContentProbe.boxed()),
+    ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let renderer = Recorder::new(out);
     graph.layout(
@@ -356,10 +361,10 @@ fn selection_box_primitives(
     graph = graph.push_node(node(
         0_usize,
         Point::new(900.0, 900.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
     graph.layout(
@@ -619,10 +624,14 @@ fn recipe_hash_is_stable_across_120_frames() {
         .into_iter()
         .enumerate()
     {
-        graph = graph.push_node(node(i, Point::new(p.0, p.1), Element::from(ContentProbe)));
+        graph = graph.push_node(node(
+            i,
+            Point::new(p.0, p.1),
+            Element::from(ContentProbe.boxed()),
+        ));
     }
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &Recorder::new(Rc::new(RefCell::new(Recorded::default()))),
@@ -715,15 +724,15 @@ fn hosted_content_sandwiched_between_sdf_layers() {
     graph = graph.push_node(node(
         0_usize,
         Point::new(40.0, 40.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
     graph = graph.push_node(node(
         1_usize,
         Point::new(180.0, 180.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
     graph.layout(
@@ -804,17 +813,17 @@ fn a_frame_draws_behind_every_plain_node() {
     graph = graph.push_node(node(
         0_usize,
         Point::new(40.0, 40.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
     graph = graph.push_node(
         node(
             1_usize,
             Point::new(180.0, 180.0),
-            Element::from(ContentProbe),
+            Element::from(ContentProbe.boxed()),
         )
         .frame(),
     );
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let out = Rc::new(RefCell::new(Recorded::default()));
     let mut renderer = Recorder::new(out.clone());
     graph.layout(
@@ -919,19 +928,23 @@ fn run_events_at<Msg: 'static>(
     events: &[(iced::Event, mouse::Cursor)],
 ) -> Vec<Msg> {
     graph = graph.push_node(
-        node(0_usize, Point::new(10.0, 10.0), Element::from(ContentProbe))
-            .selected(selected.contains(&0)),
+        node(
+            0_usize,
+            Point::new(10.0, 10.0),
+            Element::from(ContentProbe.boxed()),
+        )
+        .selected(selected.contains(&0)),
     );
     graph = graph.push_node(
         node(
             1_usize,
             Point::new(120.0, 10.0),
-            Element::from(ContentProbe),
+            Element::from(ContentProbe.boxed()),
         )
         .selected(selected.contains(&1)),
     );
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<Msg, Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let renderer = Recorder::new(Rc::new(RefCell::new(Recorded::default())));
     graph.layout(
         &mut tree,
@@ -1293,10 +1306,11 @@ fn interaction_at(
         .height(Length::Fixed(400.0))
         .on_resize(|_, _| ())
         .camera(camera_pos, camera_zoom);
-    graph = graph
-        .push_node(node(0_usize, Point::ORIGIN, Element::from(ContentProbe)).resizable(resizable));
+    graph = graph.push_node(
+        node(0_usize, Point::ORIGIN, Element::from(ContentProbe.boxed())).resizable(resizable),
+    );
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let renderer = Recorder::detached();
     graph.layout(
         &mut tree,
@@ -1470,14 +1484,14 @@ fn focus_operation_commits_once_per_request() {
         .push_node(node(
             0_usize,
             Point::new(10.0, 10.0),
-            Element::from(ContentProbe),
+            Element::from(ContentProbe.boxed()),
         ))
         .push_node(node(
             1_usize,
             Point::new(120.0, 10.0),
-            Element::from(ContentProbe),
+            Element::from(ContentProbe.boxed()),
         ));
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(Point, f32), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let renderer = Recorder::detached();
     graph.layout(
         &mut tree,
@@ -1551,15 +1565,15 @@ fn run_events_collecting_redraw<Msg: 'static>(
     graph = graph.push_node(node(
         0_usize,
         Point::new(10.0, 10.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
     graph = graph.push_node(node(
         1_usize,
         Point::new(120.0, 10.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<Msg, Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let renderer = Recorder::detached();
     graph.layout(
         &mut tree,
@@ -1658,15 +1672,15 @@ fn tween_converges_under_simulated_iced_redraw_loop() {
     graph = graph.push_node(node(
         0_usize,
         Point::new(10.0, 10.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
     graph = graph.push_node(node(
         1_usize,
         Point::new(120.0, 10.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(Point, f32), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let renderer = Recorder::detached();
     graph.layout(
         &mut tree,
@@ -1826,7 +1840,7 @@ fn committed_fit(
     mut graph: Graph<(Point, f32)>,
     target: FocusTarget<Indexed>,
 ) -> Option<(Point, f32)> {
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(Point, f32), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let renderer = Recorder::detached();
     graph.layout(
         &mut tree,
@@ -1871,11 +1885,15 @@ fn focusable() -> Graph<(Point, f32)> {
 /// without extra content can be compared.
 fn focusable_with_nodes() -> Graph<(Point, f32)> {
     focusable()
-        .push_node(node(0, Point::new(10.0, 10.0), Element::from(ContentProbe)))
+        .push_node(node(
+            0,
+            Point::new(10.0, 10.0),
+            Element::from(ContentProbe.boxed()),
+        ))
         .push_node(node(
             1,
             Point::new(120.0, 10.0),
-            Element::from(ContentProbe),
+            Element::from(ContentProbe.boxed()),
         ))
 }
 
@@ -1951,8 +1969,8 @@ fn focusing_a_routed_cable_frames_its_anchor() {
     // nodes, so framing the endpoints alone leaves the cable's whole detour off
     // screen.
     let graph = focusable()
-        .push_node(node(0, FIT_NODE_A, Element::from(ContentProbe)))
-        .push_node(node(1, FIT_NODE_B, Element::from(ContentProbe)))
+        .push_node(node(0, FIT_NODE_A, Element::from(ContentProbe.boxed())))
+        .push_node(node(1, FIT_NODE_B, Element::from(ContentProbe.boxed())))
         .push_anchor(anchor(ANCHOR_ID, ANCHOR_AT))
         .push_edge(edge((), PinRef::new(0, 0), PinRef::new(1, 0)).route([ANCHOR_ID]));
     let fit = committed_fit(graph, FocusTarget::Edge(())).expect("a routed edge must resolve");
@@ -1990,16 +2008,16 @@ fn graph_info_is_delivered_one_frame_behind() {
     graph = graph.push_node(node(
         0_usize,
         Point::new(10.0, 10.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
     graph = graph.push_node(node(
         1_usize,
         Point::new(5000.0, 5000.0),
-        Element::from(ContentProbe),
+        Element::from(ContentProbe.boxed()),
     ));
     graph = graph.push_edge(edge((), PinRef::new(0, 0), PinRef::new(1, 0)));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<GraphInfo, Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     let mut renderer = Recorder::new(Rc::new(RefCell::new(Recorded::default())));
     graph.layout(
         &mut tree,

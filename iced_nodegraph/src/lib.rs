@@ -28,7 +28,7 @@
 //!
 //! ```rust,no_run
 //! use iced_nodegraph::{PinRef, edge, node, node_graph};
-//! use iced::{Element, Theme, Point, Vector};
+//! use iced::{Element, Theme, Point, Vector, Widget};
 //! use iced::widget::text;
 //! use iced_wgpu::Renderer;
 //!
@@ -45,7 +45,7 @@
 //!         .push_node(node(0, Point::new(100.0, 100.0), text("Node A")))
 //!         .push_node(node(1, Point::new(300.0, 100.0), text("Node B")))
 //!         .edges(edges.iter().map(|(from, to)| edge((), *from, *to)))
-//!         .into()
+//!         .boxed()
 //! }
 //! ```
 //!
@@ -60,7 +60,7 @@
 //!
 //! ```rust,no_run
 //! use iced_nodegraph::{Ids, NodeGraph, PinRef, node};
-//! use iced::{Element, Point};
+//! use iced::{Element, Point, Widget};
 //! use iced::widget::text;
 //!
 //! #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -83,7 +83,7 @@
 //!     NodeGraph::<AppIds, _, _, _>::new()
 //!         .on_connect(Message::Connected)
 //!         .push_node(node(7, Point::ORIGIN, text("seven")))
-//!         .into()
+//!         .boxed()
 //! }
 //! ```
 //!

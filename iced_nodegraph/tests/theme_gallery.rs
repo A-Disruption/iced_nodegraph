@@ -10,6 +10,7 @@
 
 mod common;
 
+use iced::Widget as _;
 use iced::advanced::widget::{Tree, Widget};
 use iced::advanced::{Layout, layout, mouse, renderer};
 use iced::widget::{Column, Row, Space, column, container, text};
@@ -34,7 +35,9 @@ fn node_body(
         .enumerate()
         .map(|(i, label)| {
             Element::from(
-                node_pin(PinSide::Left, i, text(*label).size(11)).direction(PinDirection::Input),
+                node_pin(PinSide::Left, i, text(*label).size(11))
+                    .direction(PinDirection::Input)
+                    .boxed(),
             )
         })
         .collect();
@@ -44,7 +47,8 @@ fn node_body(
         .map(|(i, label)| {
             Element::from(
                 node_pin(PinSide::Right, 10 + i, text(*label).size(11))
-                    .direction(PinDirection::Output),
+                    .direction(PinDirection::Output)
+                    .boxed(),
             )
         })
         .collect();
@@ -53,16 +57,16 @@ fn node_body(
         column![
             text(title).size(14),
             Row::with_children(vec![
-                Element::from(Column::with_children(ins).spacing(6)),
-                Element::from(Space::new().width(Length::Fill)),
-                Element::from(Column::with_children(outs).spacing(6)),
+                Element::from(Column::with_children(ins).spacing(6).boxed()),
+                Element::from(Space::new().width(Length::Fill).boxed()),
+                Element::from(Column::with_children(outs).spacing(6).boxed()),
             ]),
         ]
         .spacing(10),
     )
     .padding(10)
     .width(Length::Fixed(150.0))
-    .into()
+    .boxed()
 }
 
 /// Renders the gallery scene under `theme`, or `None` without a GPU adapter.
@@ -98,7 +102,7 @@ fn render_theme(theme: &Theme) -> Option<Vec<[u8; 4]>> {
     graph = graph.push_edge(edge((), PinRef::new(0, 10_usize), PinRef::new(1, 0_usize)));
     graph = graph.push_edge(edge((), PinRef::new(1, 10_usize), PinRef::new(2, 0_usize)));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Renderer>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &*renderer,

@@ -6,6 +6,7 @@ mod nodes;
 
 use demo_common::Demo;
 use graph::generate_procedural_graph;
+use iced::Widget as _;
 use iced::{
     Color, Element, Length, Point, Rectangle, Subscription, Task, Theme, Vector, mouse,
     widget::{canvas, column, container, opaque, row, stack, text, toggler},
@@ -325,7 +326,7 @@ impl demo_common::Demo for Application {
             overlay = overlay.push(self.stats_panel());
         }
 
-        let graph_view: iced::Element<'_, ApplicationMessage> = ng.into();
+        let graph_view: iced::Element<'_, ApplicationMessage> = ng.boxed();
 
         stack![
             graph_view,
@@ -338,7 +339,7 @@ impl demo_common::Demo for Application {
         ]
         .width(Length::Fill)
         .height(Length::Fill)
-        .into()
+        .boxed()
     }
 
     fn subscription(&self) -> Subscription<ApplicationMessage> {
@@ -451,11 +452,11 @@ impl Application {
                 ]
                 .spacing(8)
                 .align_y(iced::Alignment::Center)
-                .into()
+                .boxed()
             }))
             .spacing(3)
-            .into(),
-            _ => text("collecting…").size(11).into(),
+            .boxed(),
+            _ => text("collecting…").size(11).boxed(),
         };
 
         let chart = canvas(TimingChart {
@@ -485,7 +486,7 @@ impl Application {
         .padding(12)
         .width(Length::Fixed(248.0));
 
-        container(body).style(panel_style).into()
+        container(body).style(panel_style).boxed()
     }
 }
 
@@ -495,10 +496,10 @@ impl Application {
 /// bandwidth" hypothesis predicts, and is 0 on a fully resident idle frame.
 fn gpu_rows(info: Option<&GraphInfo>) -> Element<'_, ApplicationMessage> {
     let Some(i) = info else {
-        return text("GPU: collecting…").size(12).into();
+        return text("GPU: collecting…").size(12).boxed();
     };
     const MIB: f64 = 1024.0 * 1024.0;
-    let row = |s: String| text(s).size(11).into();
+    let row = |s: String| text(s).size(11).boxed();
     column(
         [
             format!(
@@ -531,7 +532,7 @@ fn gpu_rows(info: Option<&GraphInfo>) -> Element<'_, ApplicationMessage> {
         .map(row),
     )
     .spacing(2)
-    .into()
+    .boxed()
 }
 
 /// Translucent chip/panel background shared by the stats panel and its toggle.
@@ -573,7 +574,7 @@ fn swatch(color: Color) -> Element<'static, ApplicationMessage> {
             },
             ..container::Style::default()
         })
-        .into()
+        .boxed()
 }
 
 /// Live stacked-area chart of per-operation CPU time over recent frames.

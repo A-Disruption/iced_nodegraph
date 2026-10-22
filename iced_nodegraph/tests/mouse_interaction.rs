@@ -18,6 +18,7 @@
 //! Like the sibling recording-renderer tests these call the trait methods
 //! directly: the guarantee lives in the returned value, not in pixels.
 
+use iced::Widget as _;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -86,11 +87,7 @@ impl<Message> Widget<Message, Theme, Recorder> for InteractionProbe {
     }
 }
 
-impl<'a, Message: 'a> From<InteractionProbe> for Element<'a, Message, Theme, Recorder> {
-    fn from(w: InteractionProbe) -> Self {
-        Element::new(w)
-    }
-}
+impl iced::advanced::widget::Meta for InteractionProbe {}
 
 const PROBE_SIZE: Size = Size::new(40.0, 20.0);
 const VIEWPORT: Size = Size::new(1024.0, 768.0);
@@ -115,10 +112,10 @@ fn graph_with_probe(
     graph = graph.push_node(node(
         0usize,
         node_world,
-        Element::from(InteractionProbe { cursor_seen }),
+        Element::from(InteractionProbe { cursor_seen }.boxed()),
     ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         renderer,
@@ -348,10 +345,14 @@ fn a_text_input_in_a_node_asks_for_the_text_cursor() {
     graph = graph.push_node(node(
         0usize,
         world,
-        Element::from(iced_widget::text_input::<(), Theme>("", "hello").on_input(|_| ())),
+        Element::from(
+            iced_widget::text_input::<(), Theme>("", "hello")
+                .on_input(|_| ())
+                .boxed(),
+        ),
     ));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         &renderer,
@@ -421,7 +422,7 @@ fn empty_probe() -> Point {
     Point::new(350.0, 350.0)
 }
 
-fn pin_body() -> iced::widget::Container<'static, (), Theme, Recorder> {
+fn pin_body() -> iced::widget::Container<'static, iced::widget::Text<'static>> {
     container(text("p"))
         .width(Length::Fixed(40.0))
         .height(Length::Fixed(20.0))
@@ -460,7 +461,7 @@ fn graph_with_cable(
     graph = graph.push_anchor(anchor(CABLE_ANCHOR, CABLE_ANCHOR_AT));
     graph = graph.push_edge(edge((), PinRef::new(0, 0), PinRef::new(1, 0)).route([CABLE_ANCHOR]));
 
-    let mut tree = common::tree(&mut graph as &mut dyn Widget<(), Theme, Recorder>);
+    let mut tree = common::tree(&mut graph);
     graph.layout(
         &mut tree,
         renderer,

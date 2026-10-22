@@ -7,8 +7,7 @@
 //! rounds only the two corners that touch the node edge, so header + body + footer
 //! reconstruct the full rounded outline with a flush seam in between.
 
-use iced_widget::core::{Border, Color, Element, Length, Theme, border};
-use iced_widget::renderer::Renderer;
+use iced_widget::core::{Border, Color, Length, Theme, border};
 use iced_widget::{Container, container};
 
 /// Which edge of the node a section sits against: a header rounds the top pair
@@ -78,23 +77,20 @@ fn section_border_radius(radii: EdgeRadii, position: ContentPosition) -> border:
 /// # Example
 /// ```rust
 /// use iced_nodegraph::node_header;
-/// use iced::{widget::text, Color};
+/// use iced::{widget::text, Color, Element, Widget};
 ///
 /// # #[derive(Clone)]
 /// # enum Message {}
-/// let flush: iced::widget::Container<'_, Message> =
-///     node_header(text("Title"), Color::from_rgb(0.2, 0.3, 0.4), 5.0);
-/// let asymmetric: iced::widget::Container<'_, Message> =
-///     node_header(text("Title"), Color::BLACK, (4.0, 8.0));
+/// let flush: Element<'_, Message> =
+///     node_header(text("Title"), Color::from_rgb(0.2, 0.3, 0.4), 5.0).boxed();
+/// let asymmetric: Element<'_, Message> =
+///     node_header(text("Title"), Color::BLACK, (4.0, 8.0)).boxed();
 /// ```
-pub fn node_header<'a, Message>(
-    content: impl Into<Element<'a, Message, Theme, Renderer>>,
+pub fn node_header<'a, W>(
+    content: W,
     background: Color,
     radii: impl Into<EdgeRadii>,
-) -> Container<'a, Message, Theme, Renderer>
-where
-    Message: Clone + 'a,
-{
+) -> Container<'a, W, Theme> {
     node_section(content, background, radii.into(), ContentPosition::Top)
 }
 
@@ -108,35 +104,29 @@ where
 /// # Example
 /// ```rust
 /// use iced_nodegraph::node_footer;
-/// use iced::{widget::text, Color};
+/// use iced::{widget::text, Color, Element, Widget};
 ///
 /// # #[derive(Clone)]
 /// # enum Message {}
-/// let footer: iced::widget::Container<'_, Message> =
-///     node_footer(text("Footer"), Color::from_rgb(0.15, 0.15, 0.15), 5.0);
+/// let footer: Element<'_, Message> =
+///     node_footer(text("Footer"), Color::from_rgb(0.15, 0.15, 0.15), 5.0).boxed();
 /// ```
-pub fn node_footer<'a, Message>(
-    content: impl Into<Element<'a, Message, Theme, Renderer>>,
+pub fn node_footer<'a, W>(
+    content: W,
     background: Color,
     radii: impl Into<EdgeRadii>,
-) -> Container<'a, Message, Theme, Renderer>
-where
-    Message: Clone + 'a,
-{
+) -> Container<'a, W, Theme> {
     node_section(content, background, radii.into(), ContentPosition::Bottom)
 }
 
 /// Shared rounded-box section for header/footer: fills `background` and rounds
 /// the corners at `position` to `radii`, at `Length::Fill` width.
-fn node_section<'a, Message>(
-    content: impl Into<Element<'a, Message, Theme, Renderer>>,
+fn node_section<'a, W>(
+    content: W,
     background: Color,
     radii: EdgeRadii,
     position: ContentPosition,
-) -> Container<'a, Message, Theme, Renderer>
-where
-    Message: Clone + 'a,
-{
+) -> Container<'a, W, Theme> {
     let radius = section_border_radius(radii, position);
 
     container(content)

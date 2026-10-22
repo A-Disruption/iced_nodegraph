@@ -283,7 +283,7 @@ pub fn my_node<'a, Message>(
 where
     Message: Clone + 'a,
 {
-    let header_bg = theme.extended_palette().primary.base.color;
+    let header_bg = theme.palette().primary.base.color;
 
     column![
         // node_header(content, background, radii) rounds the top corners to
@@ -293,7 +293,7 @@ where
         // optional: node_footer(...)
     ]
     .width(180.0)
-    .into()
+    .boxed()
 }
 ```
 

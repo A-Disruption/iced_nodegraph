@@ -10,6 +10,7 @@ use super::*;
 use crate::node_graph::euclid::{WorldRect, WorldSize};
 use crate::node_graph::state::AnchorGeometry;
 use crate::style::{ColorQuad, EdgeCurve};
+use iced_widget::core::Widget as _;
 use iced_widget::core::{Border, Shadow};
 
 /// Half-extent of a [`PinShape::Square`](crate::PinShape::Square) indicator, as
@@ -1163,7 +1164,7 @@ where
 
                         renderer.with_layer(clip_bounds, |renderer| {
                             renderer.with_translation(screen_offset, |renderer| {
-                                node.element.as_widget().draw(
+                                node.element.draw(
                                     node_tree,
                                     renderer,
                                     theme,
@@ -1694,11 +1695,7 @@ mod tests {
         }
     }
 
-    impl<'a, Message: 'a> From<Blank> for Element<'a, Message, Theme, NullRenderer> {
-        fn from(blank: Blank) -> Self {
-            Element::new(blank)
-        }
-    }
+    impl iced_wgpu::core::widget::Meta for Blank {}
 
     fn styled_edge(from: PinRef, to: PinRef, curve: EdgeCurve) -> Edge<'static> {
         edge((), from, to).style(move |theme, status, _from, _to| EdgeStyle {
@@ -1755,11 +1752,11 @@ mod tests {
                 EdgeCurve::BezierCubic,
             ));
 
-        let mut tree = Tree::new(&graph as &dyn Widget<(), Theme, NullRenderer>);
+        let mut tree = Tree::new(&graph);
         // On master `Tree::new` makes the root and nothing else; the widget's
         // own `diff` is what grows the node and pin subtrees. Without it no
         // endpoint resolves and every edge falls back to the default curve.
-        tree.diff(&mut graph as &mut dyn Widget<(), Theme, NullRenderer>);
+        tree.diff(&mut graph);
 
         let mut renderer = NullRenderer;
         graph.layout(&mut tree, &renderer, &layout::Limits::new(Size::ZERO, SIZE));

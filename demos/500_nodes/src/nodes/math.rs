@@ -1,3 +1,4 @@
+use iced::Widget as _;
 use iced::{
     Length, Theme,
     alignment::Horizontal,
@@ -48,7 +49,7 @@ where
 
     column![title_bar("Add", theme), container(pins).padding([4, 0])]
         .width(130.0)
-        .into()
+        .boxed()
 }
 
 pub fn multiply_node<'a, Message>(theme: &'a Theme) -> iced::Element<'a, Message>
@@ -94,7 +95,7 @@ where
         container(pins).padding([4, 0])
     ]
     .width(130.0)
-    .into()
+    .boxed()
 }
 
 pub fn divide_node<'a, Message>(theme: &'a Theme) -> iced::Element<'a, Message>
@@ -137,7 +138,7 @@ where
 
     column![title_bar("Divide", theme), container(pins).padding([4, 0])]
         .width(130.0)
-        .into()
+        .boxed()
 }
 
 pub fn subtract_node<'a, Message>(theme: &'a Theme) -> iced::Element<'a, Message>
@@ -183,7 +184,7 @@ where
         container(pins).padding([4, 0])
     ]
     .width(130.0)
-    .into()
+    .boxed()
 }
 
 pub fn power_node<'a, Message>(theme: &'a Theme) -> iced::Element<'a, Message>
@@ -226,5 +227,5 @@ where
 
     column![title_bar("Power", theme), container(pins).padding([4, 0])]
         .width(130.0)
-        .into()
+        .boxed()
 }

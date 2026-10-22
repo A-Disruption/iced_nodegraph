@@ -13,6 +13,7 @@ use crate::node_graph::input::KeyAction;
 use crate::node_graph::state::AnchorGeometry;
 use crate::node_graph::{EDGE_CUT_THRESHOLD, FocusOptions, FocusTarget, PIN_CLICK_THRESHOLD};
 use euclid::Vector2D;
+use iced_widget::core::Widget as _;
 use iced_widget::core::{Padding, touch, window};
 use std::collections::HashSet;
 
@@ -487,7 +488,7 @@ where
                         let Some(child_tree) = ctx.tree.children.get_mut(node_index) else {
                             continue;
                         };
-                        element.as_widget_mut().update(
+                        element.update(
                             child_tree,
                             event,
                             child_layout,

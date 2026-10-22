@@ -13,6 +13,7 @@ mod style_overlay;
 
 // The trait methods are named directly only by the native `main`.
 #[cfg(not(target_arch = "wasm32"))]
+use iced::Widget as _;
 use demo_common::Demo;
 use iced::{
     Color, Event, Length, Point, Size, Subscription, Task, Theme, Vector, event, keyboard,
@@ -2210,7 +2211,7 @@ impl demo_common::Demo for Application {
             }
         }
 
-        let graph_view: iced::Element<'_, ApplicationMessage> = ng.into();
+        let graph_view: iced::Element<'_, ApplicationMessage> = ng.boxed();
 
         // Always use the same widget structure to preserve NodeGraph state
         // The command palette is conditionally shown as an overlay
@@ -2230,13 +2231,13 @@ impl demo_common::Demo for Application {
             ))
         } else {
             // Invisible placeholder to maintain widget tree structure
-            container(text("")).width(0).height(0).into()
+            container(text("")).width(0).height(0).boxed()
         };
 
         stack!(graph_view, overlay)
             .width(Length::Fill)
             .height(Length::Fill)
-            .into()
+            .boxed()
     }
 
     fn subscription(&self) -> Subscription<ApplicationMessage> {
@@ -3351,7 +3352,7 @@ mod tests {
             pins::cfg::NODE_CONFIG,
         );
 
-        let expected = app.current_theme.palette().primary;
+        let expected = app.current_theme.seed().primary;
         app.propagate_values();
         assert_eq!(
             app.computed.node.fill_color.map(|q| q.near_start),
@@ -3420,7 +3421,7 @@ mod tests {
         app.propagate_values();
         assert_eq!(
             app.computed.node.fill_color.map(|q| q.near_start),
-            Some(Theme::Light.palette().primary),
+            Some(Theme::Light.seed().primary),
         );
     }
 

@@ -4,6 +4,7 @@
 mod nodes;
 
 use demo_common::{Demo, NodeContentStyle, node_title_bar};
+use iced::Widget as _;
 use iced::{
     Element, Length, Point, Rectangle, Size, Task, Theme, Vector,
     widget::{Space, button, column, container, opaque, pick_list, row, slider, stack, text},
@@ -466,7 +467,7 @@ impl Demo for Application {
             .height(Length::Fill)
             .align_x(iced::alignment::Horizontal::Right),
         ]
-        .into()
+        .boxed()
     }
 }
 
@@ -542,12 +543,12 @@ impl Application {
                             }
                         })
                         .width(Length::Fill)
-                        .into()
+                        .boxed()
                 })
                 .collect::<Vec<_>>(),
         )
         .spacing(5)
-        .into();
+        .boxed();
 
         // Style sliders, driving the selected node's overrides
         let overrides = self.selected_overrides();
@@ -604,12 +605,12 @@ impl Application {
                 button(text(preset.to_string()).size(11))
                     .on_press(Message::ApplyPreset(*preset))
                     .padding([4, 8])
-                    .into()
+                    .boxed()
             })
             .collect::<Vec<_>>())
         .spacing(5)
         .wrap()
-        .into();
+        .boxed();
 
         // Theme selector
         let theme_label = text("Theme").size(12).color(text_color);
@@ -656,7 +657,7 @@ impl Application {
             theme_picker,
         ]
         .spacing(5)
-        .into()
+        .boxed()
     }
 
     fn build_graph(&self) -> Element<'_, Message> {
@@ -717,7 +718,7 @@ impl Application {
             .edges(self.edges.iter().map(|model| {
                 edge(model.id, model.from, model.to).route(model.route.iter().copied())
             }))
-            .into()
+            .boxed()
     }
 
     /// The frame's own content: a title bar over an empty body, laid out at the
@@ -729,6 +730,6 @@ impl Application {
         ])
         .width(self.frame.width)
         .height(self.frame.height)
-        .into()
+        .boxed()
     }
 }

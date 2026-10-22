@@ -43,6 +43,7 @@ pub use int_slider::{IntSliderConfig, int_slider_node};
 pub use math::math_node;
 pub use theme_node::{theme_extended_node, theme_node};
 
+use iced::Widget;
 use std::collections::HashSet;
 
 use iced::{
@@ -469,7 +470,7 @@ pub fn section_header_with_pins<'a, Message: Clone + 'a>(
     expanded: bool,
     on_toggle: Message,
     collapsed_pins: Option<iced::Element<'a, Message>>,
-) -> iced::widget::Button<'a, Message, Theme, iced::Renderer> {
+) -> impl Widget<Message> + 'a {
     use iced::widget::{button, row};
 
     let indicator = if expanded { "-" } else { "+" };
@@ -501,7 +502,7 @@ pub fn section_header_with_pins<'a, Message: Clone + 'a>(
             ]
             .spacing(6)
             .align_y(iced::Alignment::Center)
-            .into()
+            .boxed()
         } else {
             // Collapsed without pins: ──── Label + ────
             row![
@@ -517,7 +518,7 @@ pub fn section_header_with_pins<'a, Message: Clone + 'a>(
             ]
             .spacing(6)
             .align_y(iced::Alignment::Center)
-            .into()
+            .boxed()
         }
     } else {
         // Expanded: ──── Label - ────
@@ -534,7 +535,7 @@ pub fn section_header_with_pins<'a, Message: Clone + 'a>(
         ]
         .spacing(6)
         .align_y(iced::Alignment::Center)
-        .into()
+        .boxed()
     };
 
     button(row_content)
@@ -579,9 +580,9 @@ pub fn color_swatch<'a, Message: 'a>(
                 },
                 ..Default::default()
             })
-            .into()
+            .boxed()
     } else {
-        text("--").size(9).into()
+        text("--").size(9).boxed()
     }
 }
 
@@ -592,7 +593,7 @@ pub fn value_display<'a, Message: 'a>(
     container(text(display.into()).size(9))
         .width(Length::Fill)
         .align_x(Horizontal::Right)
-        .into()
+        .boxed()
 }
 
 /// Formats an optional float for display, or "--" if None.
@@ -605,12 +606,12 @@ pub fn fmt_float(value: Option<f32>, decimals: usize) -> String {
 
 /// Creates a standard pin input row: [pin on left] [display value right-aligned].
 pub fn pin_row<'a, Message: Clone + 'a>(
-    pin_element: impl Into<Element<'a, Message, Theme, iced::Renderer>>,
-    display: impl Into<Element<'a, Message, Theme, iced::Renderer>>,
-) -> Row<'a, Message, Theme, iced::Renderer> {
+    pin_element: impl Widget<Message> + 'a,
+    display: impl Widget<Message> + 'a,
+) -> Row<Element<'a, Message>> {
     row![
-        pin_element.into(),
-        container(display.into())
+        pin_element,
+        container(display)
             .width(Length::Fill)
             .align_x(Horizontal::Right),
     ]
@@ -636,7 +637,7 @@ pub fn push_section<'a, Message: Clone + 'a>(
     collapsed_pins: Option<Element<'a, Message, Theme, iced::Renderer>>,
     rows: Vec<Element<'a, Message, Theme, iced::Renderer>>,
 ) {
-    items.push(section_header_with_pins(title, expanded, on_toggle, collapsed_pins).into());
+    items.push(section_header_with_pins(title, expanded, on_toggle, collapsed_pins).boxed());
     if expanded {
         items.extend(rows);
     }
