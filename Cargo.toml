@@ -36,7 +36,7 @@ demo_shader_editor = { path = "demos/shader_editor" }
 #
 # The published libraries depend on `iced_widget`/`iced_wgpu`, never on the
 # `iced` umbrella crate: Cargo unifies features additively, so an umbrella dep
-# here would force iced's defaults (tiny-skia, web-colors, x11, wayland, ...) on
+# here would force iced's defaults (vello-cpu, web-colors, x11, wayland, ...) on
 # every downstream application, which could then never turn them back off.
 #
 # `iced` itself is only for the demo binaries and for tests/doctests, and it
@@ -86,8 +86,8 @@ opt-level = 1
 # crate in the graph -- and every consumer patching to the same one -- ends up
 # with a single `iced_core`, which is what keeps `Element` one type.
 [patch.crates-io]
-iced = { git = "https://github.com/iced-rs/iced.git", rev = "8ff48c42b0d5188223501ea1ccc506fd5beaf36a" }
-iced_widget = { git = "https://github.com/iced-rs/iced.git", rev = "8ff48c42b0d5188223501ea1ccc506fd5beaf36a" }
-iced_wgpu = { git = "https://github.com/iced-rs/iced.git", rev = "8ff48c42b0d5188223501ea1ccc506fd5beaf36a" }
-iced_runtime = { git = "https://github.com/iced-rs/iced.git", rev = "8ff48c42b0d5188223501ea1ccc506fd5beaf36a" }
-iced_test = { git = "https://github.com/iced-rs/iced.git", rev = "8ff48c42b0d5188223501ea1ccc506fd5beaf36a" }
+iced = { git = "https://github.com/iced-rs/iced.git", rev = "1778a675d3183f40c2e7cc2ab3234fe03cdba734" }
+iced_widget = { git = "https://github.com/iced-rs/iced.git", rev = "1778a675d3183f40c2e7cc2ab3234fe03cdba734" }
+iced_wgpu = { git = "https://github.com/iced-rs/iced.git", rev = "1778a675d3183f40c2e7cc2ab3234fe03cdba734" }
+iced_runtime = { git = "https://github.com/iced-rs/iced.git", rev = "1778a675d3183f40c2e7cc2ab3234fe03cdba734" }
+iced_test = { git = "https://github.com/iced-rs/iced.git", rev = "1778a675d3183f40c2e7cc2ab3234fe03cdba734" }

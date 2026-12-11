@@ -264,7 +264,7 @@
 //! ## Platform support
 //!
 //! Native Windows, macOS and Linux via WGPU, and WebAssembly on WebGPU-capable
-//! browsers. There is no WebGL and no tiny-skia fallback, so Chrome/Chromium is
+//! browsers. There is no WebGL and no vello-cpu fallback, so Chrome/Chromium is
 //! recommended on the web.
 //!
 //! Every demo runs in the browser at <https://tuco86.github.io/iced_nodegraph/>.

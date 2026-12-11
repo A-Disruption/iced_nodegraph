@@ -31,9 +31,9 @@ serde_json.workspace = true
 
 [dev-dependencies]
 # Headless interaction tests drive `view()` through `iced_test::Simulator`
-# on the tiny-skia backend (`ICED_TEST_BACKEND=tiny-skia`), so no GPU device
+# on the vello-cpu backend (`ICED_TEST_BACKEND=vello-cpu`), so no GPU device
 # is created per test.
-iced = { workspace = true, features = ["tiny-skia"] }
+iced = { workspace = true, features = ["vello-cpu"] }
 iced_test.workspace = true
 
 # getrandom 0.3 (nanoid -> rand) has no implicit browser backend. It also needs

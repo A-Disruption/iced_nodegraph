@@ -17,7 +17,7 @@ iced_wgpu.workspace = true
 # The `iced` umbrella crate is deliberately NOT a runtime dependency. It drags in
 # the windowing shell (iced_winit -> winit, x11/wayland, clipboard) that a widget
 # never touches, and because Cargo unifies features additively, depending on it
-# would force iced's default features (tiny-skia, web-colors, ...) on every
+# would force iced's default features (vello-cpu, web-colors, ...) on every
 # downstream application - which could then never turn them back off.
 #
 # `iced_widget` re-exports everything needed: `core` (= iced_core) and
@@ -37,9 +37,9 @@ web-time.workspace = true
 # It pulls `iced_winit` -> `winit`, which refuses to compile on Linux unless a
 # display backend feature is selected. The tests are headless, so pick the
 # cheaper one: `x11` adds 7 crates, `wayland` adds 34 (the smithay stack plus
-# tiny-skia, through winit's adwaita client-side decorations). Both are inert
+# vello-cpu, through winit's adwaita client-side decorations). Both are inert
 # off Linux - winit declares their dependencies in a Linux-only target table.
-iced = { workspace = true, features = ["wgpu", "tiny-skia", "advanced", "thread-pool", "x11"] }
+iced = { workspace = true, features = ["wgpu", "vello-cpu", "advanced", "thread-pool", "x11"] }
 iced_test = { workspace = true }
 proptest.workspace = true
 pollster.workspace = true

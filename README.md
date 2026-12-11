@@ -151,7 +151,7 @@ patterns drive their own redraws. Details in
 ## Compatibility
 
 - Targets iced **0.14** with the wgpu renderer (the SDF pipeline has no
-  tiny-skia fallback).
+  vello-cpu fallback).
 - Native: Windows, macOS, Linux. Web: WebAssembly on WebGPU-capable browsers -
   there is no WebGL fallback, so Chrome/Chromium is recommended.
 - Pre-1.0: minor releases may change the API. See the
@@ -165,7 +165,7 @@ The workspace contains the widget (`iced_nodegraph`), the SDF renderer
 ```bash
 cargo fmt --all -- --check
 cargo clippy -p iced_nodegraph -p iced_nodegraph_sdf --all-targets -- -D warnings
-ICED_TEST_BACKEND=tiny-skia cargo test -p iced_nodegraph
+ICED_TEST_BACKEND=vello-cpu cargo test -p iced_nodegraph
 cargo test -p iced_nodegraph_sdf -- --test-threads=1
 cargo bench -p iced_nodegraph_bench  # CPU shape-evaluation cost
 ./build_docs.sh  # rustdoc + all demos as WASM (needs wasm-pack)

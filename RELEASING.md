@@ -58,7 +58,7 @@ The pre-push list from AGENTS.md plus the two CI-only checks:
 ```bash
 cargo fmt --all -- --check
 cargo clippy -p iced_nodegraph -p iced_nodegraph_sdf --all-targets -- -D warnings
-ICED_TEST_BACKEND=tiny-skia cargo test -p iced_nodegraph
+ICED_TEST_BACKEND=vello-cpu cargo test -p iced_nodegraph
 cargo test -p iced_nodegraph --lib -- --ignored
 cargo test -p iced_nodegraph_sdf -- --test-threads=1   # GPU tests: serialize
 cargo check --workspace

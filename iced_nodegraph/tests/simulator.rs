@@ -1674,7 +1674,7 @@ fn edge_cut_drag_reports_the_cutting_tool() {
 // clipped side stays clipped.
 //
 // Backend NOTE: iced_test renders with WGPU when a GPU/adapter is available
-// (golden files are suffixed `-wgpu`), else it falls back to tiny_skia where
+// (golden files are suffixed `-wgpu`), else it falls back to vello_cpu where
 // SDF `draw_primitive` is a no-op. So snapshots see the SDF node fill/border/
 // pins only under WGPU; the iced child content (the colored body + text here)
 // renders under both. This test asserts on the child content, which exercises
@@ -1706,10 +1706,10 @@ fn snapshot_node_graph() -> Element<'static, Msg, Theme, Renderer> {
 }
 
 /// Removes a golden and the backend-suffixed variants iced_test may have
-/// written (`-wgpu`, `-tiny-skia`), so each run starts from a clean reference.
+/// written (`-wgpu`, `-vello-cpu`), so each run starts from a clean reference.
 fn clear_golden(stem: &str) {
     let dir = std::env::temp_dir();
-    for suffix in ["", "-wgpu", "-tiny-skia"] {
+    for suffix in ["", "-wgpu", "-vello-cpu"] {
         let _ = std::fs::remove_file(dir.join(format!("{stem}{suffix}.png")));
     }
 }
